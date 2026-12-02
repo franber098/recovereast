@@ -2674,21 +2674,21 @@ p {
   input[type="text"], input[type="email"], input[type="search"], input[type="number"], textarea { cursor: text; }
 }
 
-/* Carrusel de inicio: cinta continua; cada foto se ve ENTERA, con su proporción original, a todo el alto de la franja */
+/* Carrusel de inicio (el formato se aplica desde el primer instante; la animación arranca con .cinta-lista): cinta continua; cada foto se ve ENTERA, con su proporción original, a todo el alto de la franja */
 .hero-slider.cinta-lista .hero-slider-track {
   width: max-content;
   animation: cintaCarrusel var(--carrusel-duracion, 110s) linear infinite;
 }
-.hero-slider.cinta-lista .hero-slide {
+.hero-slider .hero-slide {
   flex: 0 0 auto;
   width: auto;
   height: 100%;
   border-right: 3px solid var(--negro);
   box-sizing: content-box;
 }
-.hero-slider.cinta-lista .hero-slide-bg { display: none; }
-.hero-slider.cinta-lista .hero-slide img,
-.hero-slider.cinta-lista .hero-slide img.hero-img-chica {
+.hero-slider .hero-slide-bg { display: none; }
+.hero-slider .hero-slide img,
+.hero-slider .hero-slide img.hero-img-chica {
   height: 100%;
   width: auto;                /* el ancho sale de la proporción de cada foto: no se recorta nada */
   max-width: none;

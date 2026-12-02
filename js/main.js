@@ -957,6 +957,8 @@ function initProducto() {
 let carrito;
 
 document.addEventListener("DOMContentLoaded", async () => {
+  // El carrusel arranca YA (no depende de las prendas), así no se ve el diseño viejo mientras carga la base
+  initCarrusel();
   // Trae las prendas cargadas desde el panel (si Supabase está configurado)
   if (typeof cargarCatalogo === "function") await cargarCatalogo();
   if (typeof cargarDescuentos === "function") await cargarDescuentos();
@@ -964,7 +966,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   initCategoriasUI();
   initMenuMobile();
   initNewsletter();
-  initCarrusel();
   initHome();
   initTienda();
   initProducto();
