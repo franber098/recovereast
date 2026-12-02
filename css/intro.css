@@ -1,0 +1,56 @@
+/* ==========================================================================
+   RECOVER EAST · INTRO DE INICIO
+   ========================================================================== */
+html.intro-activa, html.intro-activa body { overflow: hidden; }
+.intro-capa {
+  position: fixed; inset: 0; z-index: 10000;
+  background: #F2ECDF;                 /* mismo crema que la web y que el fondo del video */
+  display: grid; place-items: center;
+}
+.intro-video {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+  background: #F2ECDF;
+}
+.intro-saltar {
+  position: absolute; right: 18px; bottom: 18px;
+  font-family: 'Righteous', sans-serif; letter-spacing: .12em; font-size: .85rem;
+  padding: .6rem 1.1rem; border-radius: 999px; cursor: pointer;
+  border: 2.5px solid #191715; background: #F2ECDF; color: #191715; box-shadow: 3px 3px 0 #191715;
+  opacity: 0; animation: introAparece .4s 1s ease-out forwards;
+}
+.intro-saltar:hover { background: #B1E416; }
+
+/* Cierre: el sticker se achica un toque y la intro sube como persiana */
+.intro-capa.chau { animation: introPersiana .9s .15s cubic-bezier(.7, 0, .25, 1) forwards; }
+.intro-capa.chau .intro-video { animation: introAchica .5s ease-in forwards; }
+.intro-capa.chau .intro-saltar { opacity: 0; transition: opacity .2s; }
+.intro-capa.chau::after {              /* borde negro con sombra lima que acompaña la persiana */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;
+  background: #191715; box-shadow: 0 6px 0 #B1E416;
+}
+.intro-capa.chau-rapido { animation: introFundido .4s ease forwards; }
+
+@keyframes introAparece { to { opacity: 1; } }
+@keyframes introAchica { 30% { transform: scale(1.04); } to { transform: scale(.92); opacity: .85; } }
+@keyframes introPersiana { to { transform: translateY(-105%); } }
+@keyframes introFundido { to { opacity: 0; } }
+
+/* Pantalla «TOCÁ PARA ENTRAR»: imagen del óvalo en blanco hasta que la persona toca */
+.intro-capa { cursor: url("../img/marca/cursor-mano-64.png") 22 8, pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+.intro-inicio, .intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.intro-inicio { z-index: 1; user-select: none; -webkit-user-select: none; }
+.intro-video { z-index: 2; opacity: 0; }
+.intro-capa.reproduciendo .intro-video { opacity: 1; }
+/* marco con la misma proporción que el video (16:9), para ubicar el texto adentro del óvalo */
+.intro-marco {
+  position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; pointer-events: none;
+}
+.intro-tocar {
+  position: absolute; left: 26.94%; top: 44.44%; width: 46%; height: auto;
+  user-select: none; -webkit-user-select: none;
+  animation: introLatido 1.4s ease-in-out infinite;
+}
+.intro-capa:hover .intro-tocar { filter: drop-shadow(0 0 6px rgba(177,228,22,.55)); }
+.intro-capa:not(.esperando) .intro-tocar { opacity: 0; transition: opacity .2s; animation: none; }
+@keyframes introLatido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }

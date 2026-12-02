@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Righteous&amp;display=swap');
+      .seal-text {
+        font-family: 'Righteous', cursive, sans-serif;
+        font-size: 13.5px;
+        letter-spacing: 0.16em;
+        fill: #191715;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+    </style>
+    <!-- Ruta circular centrada para el texto rotativo -->
+    <path id="circlePath" d="M 100, 100 m -70, 0 a 70,70 0 1,1 140,0 a 70,70 0 1,1 -140,0" fill="none" />
+  </defs>
+
+  <!-- Fondo crema tostada con borde sticker -->
+  <circle cx="100" cy="100" r="92" fill="#F2ECDF" stroke="#191715" stroke-width="3" />
+  <circle cx="100" cy="100" r="86" fill="none" stroke="#3ACBCE" stroke-width="1.5" stroke-dasharray="4 3" />
+  <circle cx="100" cy="100" r="54" fill="#B1E416" stroke="#191715" stroke-width="2.5" />
+
+  <!-- Centro con ola o sol setentero -->
+  <g transform="translate(100, 100)" fill="#191715">
+    <!-- Mini ola estilizada en el centro -->
+    <path d="M -24 6 C -18 -8 -8 -16 6 -16 C 18 -16 26 -6 26 2 C 26 7 22 10 17 10 C 13 10 10 7 11 3 C 12 -2 7 -8 0 -8 C -7 -8 -13 -2 -17 6 Z" fill="#191715"/>
+    <circle cx="0" cy="14" r="2.5" fill="#3ACBCE" />
+  </g>
+
+  <!-- Texto circular en path -->
+  <text class="seal-text">
+    <textPath href="#circlePath" startOffset="0%">
+      ★ PIEZAS ÚNICAS ★ SINCE 2026 ★ RECOVER EAST ★
+    </textPath>
+  </text>
+</svg>
+

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADMIN CATÁLOGO · RECOVER EAST</title>
+  <!-- Página privada: no aparece en buscadores ni está linkeada en la web -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../img/nuevo/favicon.ico" sizes="48x48">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chicle&family=Righteous&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+  <!-- ===================== CONTRASEÑA ===================== -->
+  <div class="modal" id="vistaLogin" hidden>
+    <form class="modal-card" id="formLogin">
+      <img src="../img/nuevo/logo-recover-original-600.png" alt="RECOVER" class="login-logo" width="180" height="66">
+      <h3>Catálogo de la tienda</h3>
+      <label for="loginPass">Contraseña</label>
+      <div class="pass-wrap">
+        <input type="password" id="loginPass" required autocomplete="current-password" autocapitalize="characters" autofocus>
+        <button type="button" class="pass-ver" id="verPass">VER</button>
+      </div>
+      <p class="error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn btn-negro" id="btnLogin" style="width:100%">ENTRAR</button>
+    </form>
+  </div>
+
+  <div class="modal" id="vistaSinConfig" hidden>
+    <div class="modal-card">
+      <h3>Falta conectar la base</h3>
+      <p>Pegá los 2 datos de Supabase en <code>js/config.js</code> (ver <code>GUIA_PANEL_ADMIN.md</code>).</p>
+    </div>
+  </div>
+
+  <!-- ===================== PANEL ===================== -->
+  <div id="vistaPanel" hidden>
+    <header class="top">
+      <img src="../img/nuevo/logo-recover-original-600.png" alt="RECOVER" width="120" height="44">
+      <span class="top-title">ADMIN CATÁLOGO</span>
+      <div class="top-acts">
+        <a href="../tienda.html" target="_blank" rel="noopener" class="btn btn-borde btn-chico">VER TIENDA</a>
+        <button class="btn btn-borde btn-chico" id="btnSalir">SALIR</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ---------- CARGAR PRENDA ---------- -->
+      <section class="bloque" id="bloqueForm">
+        <h2 id="formTitulo">Cargar prenda nueva</h2>
+        <p class="aviso-editar" id="avisoEditar" hidden>Estás editando una prenda que ya está en la tienda. Cambiá lo que quieras y tocá <b>GUARDAR CAMBIOS</b>.</p>
+        <form id="formPrenda" class="form-prenda" novalidate>
+          <div class="fotos">
+            <label class="drop" id="dropFrente">
+              <input type="file" accept="image/jpeg,image/png,image/webp" id="fotoFrente" hidden>
+              <img alt="" hidden>
+              <span class="drop-txt"><b>Foto de frente</b><br>Tocá o arrastrá la imagen<br><small>JPG, PNG o WEBP</small></span>
+            </label>
+            <label class="drop drop-chica" id="dropEspalda">
+              <input type="file" accept="image/jpeg,image/png,image/webp" id="fotoEspalda" hidden>
+              <img alt="" hidden>
+              <span class="drop-txt"><b>Foto de espalda</b><br><small>(opcional)</small></span>
+              <button type="button" class="quitar-foto" id="quitarEspalda" title="Quitar la foto de espalda" hidden>✕ QUITAR</button>
+            </label>
+          </div>
+
+          <div class="campos">
+            <div class="fila2">
+              <div>
+                <label for="marca">Marca *</label>
+                <input id="marca" list="listaMarcas" required placeholder="Ej: Harley Davidson">
+                <datalist id="listaMarcas"></datalist>
+              </div>
+              <div>
+                <label for="modelo">Modelo o descripción corta <span class="muted">(opcional)</span></label>
+                <input id="modelo" placeholder="Ej: remera negra Huntington Beach">
+              </div>
+            </div>
+
+            <label>Tipo de prenda *</label>
+            <div class="chips" id="chipsCategoria"></div>
+            <div class="tipo-nuevo" id="tipoNuevo" hidden>
+              <input id="catOtra" placeholder="Escribí el tipo nuevo (ej: Gorros, Pulseras)">
+              <button type="button" class="btn btn-verde btn-chico" id="btnSumarTipo">SUMAR TIPO</button>
+            </div>
+            <p class="muted ayuda-chips">Para borrar un tipo, tocá la <b>✕</b> de al lado. Si te equivocás, lo podés deshacer.</p>
+
+            <label>Talle *</label>
+            <div class="chips" id="chipsTalle"></div>
+            <input id="talleOtro" class="talle-otro" placeholder="Escribí el talle (ej: 42, US 10, Único)" hidden>
+
+            <label>Medidas <span class="muted">(en cm, tomadas en plano)</span></label>
+            <div class="medidas" id="medidasLista"></div>
+            <button type="button" class="btn btn-borde btn-chico" id="btnSumarMedida">+ AGREGAR MEDIDA</button>
+
+            <label for="precio">Precio *</label>
+            <div class="precio"><span>$</span><input id="precio" inputmode="numeric" placeholder="25.000" required></div>
+
+            <details class="extra">
+              <summary>Más datos (opcional)</summary>
+              <label for="estado">Estado</label><input id="estado" placeholder="Ej: 9/10" style="max-width:200px">
+              <label for="detalle">Detalle</label>
+              <textarea id="detalle" rows="2" placeholder="Ej: mínimo desgaste en el cuello"></textarea>
+            </details>
+
+            <p class="error" id="formError" role="alert"></p>
+            <div class="form-acts">
+              <button type="submit" class="btn btn-verde" id="btnEnviar">AGREGAR PRENDA</button>
+              <button type="button" class="btn btn-cancelar" id="btnCancelarEdicion" hidden>CANCELAR EDICIÓN</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- ---------- DESCUENTOS ---------- -->
+      <section class="bloque" id="bloqueDesc">
+        <h2>Descuentos</h2>
+        <p class="muted">Elegí el porcentaje, a qué prendas se aplica y desde qué día hasta qué día. La tienda calcula sola el precio nuevo y lo muestra tachado. Empieza a las 00:00 del primer día y termina a las 23:59 del último.</p>
+        <p class="aviso-editar" id="descSinBase" hidden>Para guardar descuentos falta correr la actualización 3 de la base (ver GUIA_PANEL_ADMIN.md).</p>
+        <div class="desc-grid">
+          <div>
+            <label>Porcentaje *</label>
+            <div class="chips" id="chipsPct"></div>
+            <div class="pct-otro" id="pctOtroWrap" hidden><input id="pctOtro" inputmode="numeric" placeholder="Ej: 30"><span>%</span></div>
+
+            <label>¿A qué prendas? *</label>
+            <div class="chips" id="chipsAlcance">
+              <button type="button" class="chip" data-alc="todo" aria-pressed="true">Toda la tienda</button>
+              <button type="button" class="chip" data-alc="tipo" aria-pressed="false">Un tipo de prenda</button>
+              <button type="button" class="chip" data-alc="prendas" aria-pressed="false">Prendas que elijo</button>
+            </div>
+            <div id="alcTipo" hidden><div class="chips" id="chipsDescTipo"></div></div>
+            <div id="alcPrendas" hidden>
+              <p class="muted ayuda-chips">Tocá las prendas que van con descuento.</p>
+              <div class="desc-prendas" id="descPrendas"></div>
+            </div>
+
+            <div class="fila2 desc-fechas">
+              <div><label for="descDesde">Empieza el *</label><input type="date" id="descDesde"></div>
+              <div><label for="descHasta">Termina el *</label><input type="date" id="descHasta"></div>
+            </div>
+          </div>
+          <div class="desc-preview" id="descPreview"></div>
+        </div>
+        <p class="error" id="descError" role="alert"></p>
+        <button type="button" class="btn btn-verde" id="btnGuardarDesc">GUARDAR DESCUENTO</button>
+
+        <h3 class="desc-sub">Descuentos cargados</h3>
+        <div id="listaDesc"></div>
+      </section>
+
+      <!-- ---------- CATÁLOGO ---------- -->
+      <section class="bloque">
+        <div class="bloque-head">
+          <h2>Catálogo <span class="cuenta" id="cuentaCatalogo"></span></h2>
+          <input type="search" id="buscar" placeholder="Buscar por marca o talle…">
+        </div>
+        <div class="grilla" id="grillaCatalogo"></div>
+      </section>
+
+      <!-- ---------- ARCHIVADAS ---------- -->
+      <section class="bloque">
+        <h2>Ropa archivada <span class="cuenta" id="cuentaArchivo"></span></h2>
+        <p class="muted">Las prendas que marcás como vendidas quedan acá 48 horas (y en la tienda con el sello «VENDIDA»). Si te equivocaste, las podés volver a poner a la venta. Pasadas las 48 horas se borran solas.</p>
+        <div class="grilla" id="grillaArchivo"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== ALERT DE CONFIRMACIÓN ===================== -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <img class="modal-foto" alt="" hidden>
+      <h3 id="modalTitulo"></h3>
+      <p id="modalTexto"></p>
+      <div class="modal-acts">
+        <button class="btn btn-cancelar" id="modalCancelar">CANCELAR</button>
+        <button class="btn" id="modalOk"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"><span id="toastTxt"></span><button type="button" class="toast-deshacer" id="toastDeshacer" hidden>DESHACER</button></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/productos.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

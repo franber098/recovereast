@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 180" width="100%" height="100%">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Chicle&amp;family=Righteous&amp;display=swap');
+      .chicle-title {
+        font-family: 'Chicle', cursive, sans-serif;
+        font-size: 82px;
+        letter-spacing: 2px;
+      }
+      .righteous-sub {
+        font-family: 'Righteous', cursive, sans-serif;
+        font-size: 15px;
+        letter-spacing: 0.28em;
+        font-weight: 400;
+      }
+    </style>
+  </defs>
+
+  <!-- Logotipo RECOVER EAST a una tinta (Crema) -->
+  <g transform="translate(270, 95)" text-anchor="middle">
+    <text x="0" y="0" class="chicle-title" fill="#F2ECDF">RECOVER EAST</text>
+  </g>
+
+  <!-- Bajada SINCE 2026 -->
+  <g transform="translate(270, 142)" text-anchor="middle" fill="#F2ECDF">
+    <text x="0" y="0" class="righteous-sub">SINCE 2026</text>
+  </g>
+</svg>
+

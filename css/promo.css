@@ -1,0 +1,84 @@
+/* ==========================================================================
+   RECOVER EAST · PROMO DE DICIEMBRE (alert animado de la Tienda)
+   ========================================================================== */
+html.promo-abierta { overflow: hidden; }
+.promo-dim {
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px;
+  background: rgba(20, 19, 17, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; transition: opacity .3s ease;
+}
+.promo-dim.ver { opacity: 1; }
+.promo-dim.chau { opacity: 0; }
+.promo-wrap { position: relative; padding-top: 54px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.promo-card {
+  position: relative; width: min(92vw, calc((100vh - 270px) * .8), 540px); aspect-ratio: 4 / 5;
+  border: 3px solid #191715; border-radius: 18px; overflow: hidden; background: #9a9a98;
+  box-shadow: 8px 8px 0 #191715;
+  transform: scale(.82) rotate(-3deg); opacity: 0;
+}
+.promo-dim.ver .promo-card { animation: promoPop .5s cubic-bezier(.2, 1.5, .4, 1) forwards, promoTemblor .28s .62s linear; }
+.promo-dim.chau .promo-card { transition: transform .3s; transform: scale(.9); }
+.promo-capa { position: absolute; display: block; pointer-events: none; user-select: none; }
+.promo-fondo { inset: 0; width: 100%; height: 100%; }
+.promo-num   { left: 3.61%;  top: 9.78%;  width: 68.89%; opacity: 0; }
+.promo-off   { left: 6.3%;   top: 36.59%; width: 41.11%; opacity: 0; }
+.promo-toda  { left: 3.15%;  top: 64.37%; width: 54.63%; opacity: 0; }
+.promo-dic   { left: 5.28%;  top: 75.48%; width: 59.17%; opacity: 0; }
+.promo-marca { left: 58.43%; top: 3.56%;  width: 38.43%; opacity: 0; }
+.promo-pibe  { left: 64.17%; top: 24.15%; width: 35.83%; opacity: 0; transform-origin: 50% 100%; }
+.promo-cintas{ left: 2.87%;  top: 2.22%;  width: 91.2%;  opacity: 0; }
+.promo-dim.ver .promo-num   { animation: promoGolpeArriba .45s .35s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.promo-dim.ver .promo-off   { animation: promoGolpeAbajo  .45s .6s  cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.promo-dim.ver .promo-pibe  { animation: promoEntraPibe .7s .85s cubic-bezier(.25, 1.4, .5, 1) forwards, promoRespira 2.6s 1.7s ease-in-out infinite; }
+.promo-dim.ver .promo-toda  { animation: promoPapel .4s 1.15s cubic-bezier(.3, 1.8, .5, 1) forwards; }
+.promo-dim.ver .promo-dic   { animation: promoPapel .4s 1.35s cubic-bezier(.3, 1.8, .5, 1) forwards, promoLatido 1.6s 2s ease-in-out infinite; }
+.promo-dim.ver .promo-marca { animation: promoPapel .4s 1.5s cubic-bezier(.3, 1.8, .5, 1) forwards; }
+.promo-dim.ver .promo-cintas{ animation: promoCinta .35s 1.7s ease-out forwards; }
+.promo-x {
+  position: absolute; top: 0; right: 0; z-index: 2; opacity: 0; width: 42px; height: 42px; border-radius: 50%;
+  border: 2.5px solid #191715; background: #B1E416; color: #191715; font-size: 1.1rem; font-weight: 700;
+  cursor: url("../img/marca/cursor-mano-64.png") 22 8, pointer; box-shadow: 2px 2px 0 #191715;
+}
+.promo-x:hover { rotate: 90deg; transition: rotate .2s; }
+.promo-cta {
+  font-family: 'Righteous', sans-serif; letter-spacing: .1em; font-size: 1rem; padding: .85rem 1.6rem;
+  border: 2.5px solid #191715; border-radius: 999px; background: #F2ECDF; color: #191715; cursor: url("../img/marca/cursor-mano-64.png") 22 8, pointer;
+  box-shadow: 4px 4px 0 #191715; opacity: 0; transform: translateY(12px);
+}
+.promo-dim.ver .promo-x { animation: promoSube .3s .5s ease-out forwards; }
+.promo-dim.ver .promo-cta { animation: promoSube .4s 1.7s ease-out forwards; }
+.promo-cta:hover { background: #B1E416; }
+
+@keyframes promoPop { to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes promoTemblor { 0%,100% { translate: 0 0; } 20% { translate: -6px 3px; } 40% { translate: 5px -4px; } 60% { translate: -4px -2px; } 80% { translate: 3px 3px; } }
+@keyframes promoGolpeArriba { from { opacity: 0; transform: translateY(-60%) scale(1.35); } to { opacity: 1; transform: none; } }
+@keyframes promoGolpeAbajo  { from { opacity: 0; transform: translateY(60%) scale(1.35); } to { opacity: 1; transform: none; } }
+@keyframes promoEntraPibe { from { opacity: 0; transform: translateY(40%) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes promoRespira { 0%,100% { transform: none; } 50% { transform: translateY(-1.2%) rotate(-1deg); } }
+@keyframes promoPapel { from { opacity: 0; transform: scale(1.8) rotate(-10deg); } to { opacity: 1; transform: none; } }
+@keyframes promoLatido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes promoCinta { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes promoSube { to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-dim.ver .promo-card, .promo-dim.ver .promo-capa, .promo-dim.ver .promo-x { animation: promoSube .3s .5s ease-out forwards; }
+.promo-dim.ver .promo-cta { animation: none !important; opacity: 1; transform: none; }
+}
+
+/* Contador hasta el fin de la oferta */
+.promo-cuenta {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: #191715; border: 2.5px solid #191715; border-radius: 16px; padding: 10px 18px 8px;
+  box-shadow: 4px 4px 0 #3ACBCE; opacity: 0; transform: translateY(12px);
+}
+.promo-dim.ver .promo-cuenta { animation: promoSube .4s 1.5s ease-out forwards; }
+.promo-cuenta-tit { font-family: 'Righteous', sans-serif; font-size: .72rem; letter-spacing: .16em; color: #F2ECDF; }
+.promo-cuenta-nums { display: flex; align-items: flex-start; gap: 6px; }
+.promo-cuenta-nums span { display: flex; flex-direction: column; align-items: center; min-width: 52px; }
+.promo-cuenta-nums b { font-family: 'Righteous', sans-serif; font-weight: 400; font-size: 2rem; line-height: 1; color: #B1E416; font-variant-numeric: tabular-nums; }
+.promo-cuenta-nums i { font-style: normal; font-family: 'Righteous', sans-serif; font-size: .62rem; letter-spacing: .12em; color: #3ACBCE; margin-top: 3px; }
+.promo-cuenta-nums em { font-style: normal; font-family: 'Righteous', sans-serif; font-size: 1.7rem; line-height: 1; color: #F2ECDF; opacity: .6; }
+@media (max-width: 420px) {
+  .promo-cuenta-nums span { min-width: 44px; }
+  .promo-cuenta-nums b { font-size: 1.6rem; }
+}

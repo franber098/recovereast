@@ -1,0 +1,50 @@
+{
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "/ADMINCATALOGO/",
+      "permanent": true
+    },
+    {
+      "source": "/admincatalogo",
+      "destination": "/ADMINCATALOGO/",
+      "permanent": true
+    },
+    {
+      "source": "/admincatalogo/",
+      "destination": "/ADMINCATALOGO/",
+      "permanent": true
+    },
+    {
+      "source": "/AdminCatalogo",
+      "destination": "/ADMINCATALOGO/",
+      "permanent": true
+    },
+    {
+      "source": "/admin-catalogo",
+      "destination": "/ADMINCATALOGO/",
+      "permanent": true
+    },
+    {
+      "source": "/AMINCATALOGO",
+      "destination": "/ADMINCATALOGO/",
+      "permanent": true
+    },
+    {
+      "source": "/amincatalogo",
+      "destination": "/ADMINCATALOGO/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 180" width="100%" height="100%">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Chicle&amp;family=Righteous&amp;display=swap');
+      .chicle-title {
+        font-family: 'Chicle', cursive, sans-serif;
+        font-size: 82px;
+        letter-spacing: 2px;
+      }
+      .righteous-sub {
+        font-family: 'Righteous', cursive, sans-serif;
+        font-size: 15px;
+        letter-spacing: 0.28em;
+        font-weight: 400;
+      }
+    </style>
+    <!-- Degradé oficial: Celeste Ola -> Lima Ácida -> Negro Asfalto -->
+    <linearGradient id="gradRecoverLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3ACBCE" />
+      <stop offset="52%" stop-color="#B1E416" />
+      <stop offset="95%" stop-color="#191715" />
+    </linearGradient>
+    <filter id="stickerShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="3" dy="3" stdDeviation="0" flood-color="#191715" flood-opacity="0.9" />
+    </filter>
+  </defs>
+
+  <!-- Logotipo RECOVER EAST en arco -->
+  <g transform="translate(270, 95)" text-anchor="middle">
+    <!-- Contorno grueso negro estilo sticker setentero -->
+    <text x="0" y="0" class="chicle-title" fill="#191715" stroke="#191715" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">RECOVER EAST</text>
+    <!-- Relleno degradé degradado oficial -->
+    <text x="0" y="0" class="chicle-title" fill="url(#gradRecoverLight)">RECOVER EAST</text>
+  </g>
+
+  <!-- Bajada — SINCE 2026 — -->
+  <g transform="translate(270, 142)" text-anchor="middle" fill="#191715">
+    <!-- Círculo y línea izquierda -->
+    <circle cx="-135" cy="-4.5" r="3.5" fill="#3ACBCE" />
+    <line x1="-122" y1="-4.5" x2="-80" y2="-4.5" stroke="#191715" stroke-width="2.5" stroke-linecap="round" />
+    
+    <!-- Texto central -->
+    <text x="0" y="0" class="righteous-sub">SINCE 2026</text>
+    
+    <!-- Línea y círculo derecho -->
+    <line x1="80" y1="-4.5" x2="122" y2="-4.5" stroke="#191715" stroke-width="2.5" stroke-linecap="round" />
+    <circle cx="135" cy="-4.5" r="3.5" fill="#B1E416" />
+  </g>
+</svg>
+
