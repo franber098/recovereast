@@ -35,7 +35,7 @@
             <span><b data-u="s">00</b><i>SEG</i></span>
           </div>
         </div>
-        <button class="promo-cta" id="promoCta">VER LA TIENDA →</button>
+        <button class="promo-cta" id="promoCta">VER LA ROPA →</button>
       </div>
     </div>`;
 

@@ -233,10 +233,10 @@ class CarritoRecover {
           <img src="img/marca/pibe-hero.webp" alt="Mascota Recover East" class="cart-empty-mascot" width="120" height="120">
           <h4 class="font-chicle" style="font-size: 1.8rem; line-height: 1.1;">Todavía no elegiste nada</h4>
           <p style="font-size: 0.92rem; color: var(--gris-gastado); max-width: 280px;">
-            Las prendas son pieza única. Pegate una vuelta por la tienda antes de que se las lleven.
+            Las prendas son pieza única. Pegate una vuelta por la ropa antes de que se las lleven.
           </p>
           <a href="tienda.html" class="btn btn-primary" style="margin-top: 0.35rem;" onclick="carrito.cerrar()">
-            EXPLORAR LA TIENDA
+            VER LA ROPA
           </a>
         </div>
       `;
@@ -410,7 +410,18 @@ function initMenuMobile() {
 
   btnHamburger.addEventListener("click", toggleMenu);
 
-  navMobile.querySelectorAll(".nav-mobile-link, .nav-mobile-chips a").forEach(link => {
+  // "Ropa" despliega los tipos de prenda (no navega); cada tipo lleva a la sección Ropa ya filtrada
+  navMobile.querySelectorAll(".nav-mobile-toggle").forEach((btn) => {
+    const sub = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!sub) return;
+    btn.addEventListener("click", () => {
+      const abrir = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(abrir));
+      sub.hidden = !abrir;
+    });
+  });
+
+  navMobile.querySelectorAll("a.nav-mobile-link, .nav-mobile-chips a, .nav-mobile-sub-todo").forEach(link => {
     link.addEventListener("click", () => {
       if (navMobile.classList.contains("is-open")) {
         toggleMenu();
@@ -763,7 +774,7 @@ function initProducto() {
       <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem;">
         <h2 class="font-chicle" style="font-size: 2.6rem;">Esa prenda no existe o ya no está disponible</h2>
         <p style="margin-top: 0.65rem; color: var(--gris-gastado);">Recordá que en Recover East cada prenda es pieza única.</p>
-        <a href="tienda.html" class="btn btn-primary" style="margin-top: 1.25rem;">IR A LA TIENDA</a>
+        <a href="tienda.html" class="btn btn-primary" style="margin-top: 1.25rem;">VER LA ROPA</a>
       </div>
     `;
     return;
