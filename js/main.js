@@ -988,3 +988,43 @@ document.addEventListener("DOMContentLoaded", async () => {
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
+
+// --------------------------------------------------------------------------
+// ROPA (celular): la barra de filtros se esconde al scrollear para abajo y
+// vuelve a aparecer apenas se scrollea para arriba o se llega arriba de todo.
+// --------------------------------------------------------------------------
+document.addEventListener("DOMContentLoaded", () => {
+  const barra = document.querySelector(".tienda-filters-bar");
+  if (!barra) return;
+  const esCelular = window.matchMedia("(max-width: 900px)");
+  let ultimoY = window.scrollY;
+  let pendiente = false;
+
+  const revisar = () => {
+    pendiente = false;
+    const y = window.scrollY;
+    const dif = y - ultimoY;
+    if (!esCelular.matches) { barra.classList.remove("filtros-ocultos", "filtros-flotando"); ultimoY = y; return; }
+    // Hasta dónde llega la barra "en su lugar" (debajo del banner de Ropa)
+    const antes = barra.previousElementSibling;
+    const header = document.querySelector(".site-header");
+    const inicio = antes
+      ? antes.getBoundingClientRect().bottom + y - (header ? header.getBoundingClientRect().height : 0) + 40
+      : 0;
+    if (y <= inicio) {
+      barra.classList.remove("filtros-ocultos", "filtros-flotando");
+    } else if (dif > 6) {
+      barra.classList.add("filtros-ocultos");
+    } else if (dif < -6) {
+      barra.classList.remove("filtros-ocultos");
+      barra.classList.add("filtros-flotando");
+    }
+    if (Math.abs(dif) > 6 || y <= inicio) ultimoY = y;
+  };
+
+  window.addEventListener("scroll", () => {
+    if (!pendiente) { pendiente = true; requestAnimationFrame(revisar); }
+  }, { passive: true });
+  // Si se abre un desplegable (talle, década...) la barra no se esconde mientras se usa
+  barra.addEventListener("focusin", () => barra.classList.remove("filtros-ocultos"));
+});

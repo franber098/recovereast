@@ -2729,3 +2729,10 @@ p {
 }
 .nav-mobile-wa svg { width: 22px; height: 22px; flex-shrink: 0; }
 .nav-mobile-wa:hover { background: var(--crema); }
+
+/* Celular: la barra de filtros de Ropa se esconde al bajar y vuelve al subir (no tapa las prendas) */
+@media (max-width: 900px) {
+  .tienda-filters-bar { transition: transform 0.28s ease, box-shadow 0.28s ease; will-change: transform; }
+  .tienda-filters-bar.filtros-ocultos { transform: translateY(calc(-100% - 4px)); pointer-events: none; }
+  .tienda-filters-bar.filtros-flotando { box-shadow: 0 6px 14px rgba(25, 23, 21, 0.18); }
+}
