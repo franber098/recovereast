@@ -182,6 +182,7 @@ const elegido = { categoria: "remeras", talle: "" };
 const archivos = { frente: null, espalda: null };
 let editando = null;          // prenda que se está editando (null = cargando una nueva)
 let espaldaQuitada = false;   // al editar: si sacó la foto de espalda que ya tenía
+let extras = [];              // más fotos: { archivo, ver } (nuevas) o { src, ver } (ya guardadas)
 
 function pintarChipsCategoria() {
   if (elegido.categoria !== "OTRA" && !TIPOS.some((c) => c.id === elegido.categoria)) elegido.categoria = TIPOS[0] ? TIPOS[0].id : "remeras";
@@ -284,10 +285,31 @@ function prepararDrop(idZona, cual) {
   zona.ondrop = (e) => { e.preventDefault(); zona.classList.remove("over"); usar(e.dataTransfer.files[0]); };
 }
 
+// ---------------------------------------------------------------- más fotos (además de frente y espalda)
+function pintarExtras() {
+  const g = $("extraGrilla"); if (!g) return;
+  g.innerHTML = extras.map((x, i) => `<div class="extra-item"><img src="${esc(x.ver)}" alt="Foto ${i + 3}"><button type="button" class="quitar-foto" data-quitar-extra="${i}" title="Quitar esta foto">✕</button></div>`).join("")
+    + `<label class="extra-sumar" id="extraSumar"><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><span><b>+</b>SUMAR FOTOS</span></label>`;
+  g.querySelectorAll("[data-quitar-extra]").forEach((b) => b.onclick = (e) => { e.preventDefault(); extras.splice(Number(b.dataset.quitarExtra), 1); pintarExtras(); });
+  const zona = $("extraSumar"); if (!zona) return;
+  const input = zona.querySelector("input");
+  const usar = (lista) => {
+    const fotosOk = Array.from(lista || []).filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    if (lista && lista.length && !fotosOk.length) { toast("Usá fotos JPG, PNG o WEBP"); return; }
+    fotosOk.forEach((f) => extras.push({ archivo: f, ver: URL.createObjectURL(f) }));
+    pintarExtras();
+  };
+  input.onchange = () => { usar(input.files); input.value = ""; };
+  zona.ondragover = (e) => { e.preventDefault(); zona.classList.add("over"); };
+  zona.ondragleave = () => zona.classList.remove("over");
+  zona.ondrop = (e) => { e.preventDefault(); zona.classList.remove("over"); usar(e.dataTransfer.files); };
+}
+
 function limpiarForm() {
   $("formPrenda").reset();
   verFoto("dropFrente", ""); verFoto("dropEspalda", "");
   archivos.frente = archivos.espalda = null; espaldaQuitada = false;
+  extras = []; pintarExtras();
   elegido.talle = ""; pintarChipsTalle();
   $("formError").textContent = "";
   if (elegido.categoria === "OTRA") elegido.categoria = TIPOS[0] ? TIPOS[0].id : "remeras";
@@ -327,6 +349,8 @@ function empezarEdicion(p) {
   const fotos = p.fotos || [];
   verFoto("dropFrente", rutaFoto(fotos[0]));
   verFoto("dropEspalda", rutaFoto(fotos[1]));
+  extras = fotos.slice(2).map((src) => ({ src, ver: rutaFoto(src) }));
+  pintarExtras();
   $("bloqueForm").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function terminarEdicion() {
@@ -381,6 +405,7 @@ async function enviarPrenda(e) {
     const fotos = [archivos.frente ? await subirFoto(archivos.frente) : fotosAntes[0]];
     if (archivos.espalda) fotos.push(await subirFoto(archivos.espalda));
     else if (fotosAntes[1] && !espaldaQuitada) fotos.push(fotosAntes[1]);
+    for (const x of extras) fotos.push(x.archivo ? await subirFoto(x.archivo) : x.src);
     const datos = {
       marca, modelo: $("modelo").value.trim(), categoria, talle, precio,
       estado: $("estado").value.trim(), detalle: $("detalle").value.trim(), medidas, fotos,
@@ -510,7 +535,7 @@ async function entrar() {
 document.addEventListener("DOMContentLoaded", async () => {
   if (!SUPABASE_LISTO) { mostrar("vistaSinConfig"); return; }
   armarChips(); prepararMedidas(); prepararDescuentos();
-  prepararDrop("dropFrente", "frente"); prepararDrop("dropEspalda", "espalda");
+  prepararDrop("dropFrente", "frente"); prepararDrop("dropEspalda", "espalda"); pintarExtras();
   $("quitarEspalda").onclick = (e) => {
     e.preventDefault(); e.stopPropagation(); // que no abra el selector de archivos
     archivos.espalda = null; espaldaQuitada = true; verFoto("dropEspalda", "");

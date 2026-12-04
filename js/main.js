@@ -856,7 +856,7 @@ function initProducto() {
       <div class="gallery-thumbs" id="galleryThumbs">
         ${producto.fotos.map((foto, idx) => `
           <div class="gallery-thumb-item ${idx === 0 ? 'active' : ''}" data-src="${foto}">
-            <img src="${(producto.fotosThumb && producto.fotosThumb[idx]) ? producto.fotosThumb[idx] : foto}" alt="${idx === 0 ? "Frente" : "Espalda"} de ${nombreSeguro}" width="450" height="600" loading="lazy">
+            <img src="${(producto.fotosThumb && producto.fotosThumb[idx]) ? producto.fotosThumb[idx] : foto}" alt="${idx === 0 ? "Frente" : idx === 1 ? "Espalda" : "Foto " + (idx + 1)} de ${nombreSeguro}" width="450" height="600" loading="lazy">
           </div>
         `).join("")}
       </div>
