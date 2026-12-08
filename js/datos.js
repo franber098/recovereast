@@ -35,6 +35,39 @@ function prendaAProducto(p) {
   };
 }
 
+// Pide algo a la base "en carrera": si a los 2,5 s no respondió, larga un segundo pedido
+// igual (y a los 6 s un tercero) y se queda con el que llegue primero. La conexión a
+// Supabase a veces se traba 10-15 s en un pedido suelto; así eso no se nota.
+async function pedirRapido(url, opciones = {}, limite = 25000) {
+  const controles = [];
+  const lanzar = () => {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    controles.push(ctrl);
+    return fetch(url, { ...opciones, cache: "no-store", signal: ctrl ? ctrl.signal : undefined }).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    });
+  };
+  const timers = [];
+  try {
+    return await new Promise((resolve, reject) => {
+      let fallos = 0, lanzados = 0, listo = false;
+      const uno = () => {
+        if (listo) return;
+        lanzados++;
+        lanzar().then((d) => { if (!listo) { listo = true; resolve(d); } })
+          .catch((e) => { fallos++; if (fallos >= 3 && !listo) { listo = true; reject(e); } else if (fallos === lanzados && lanzados < 3) uno(); });
+      };
+      uno();
+      timers.push(setTimeout(uno, 2500), setTimeout(uno, 6000));
+      timers.push(setTimeout(() => { if (!listo) { listo = true; reject(new Error("tiempo agotado")); } }, limite));
+    });
+  } finally {
+    timers.forEach(clearTimeout);
+    controles.forEach((c) => { try { c && c.abort(); } catch (e) {} });
+  }
+}
+
 async function cargarCatalogo() {
   if (typeof SUPABASE_LISTO === "undefined" || !SUPABASE_LISTO) return; // usa productos.js
   // Las prendas de ejemplo de productos.js NO se muestran nunca con la base conectada
@@ -47,22 +80,11 @@ async function cargarCatalogo() {
     if (c && Date.now() - c.t < VIGENCIA && Array.isArray(c.filas)) filas = c.filas;
   } catch (e) {}
   if (!filas) {
-    for (let intento = 1; intento <= 2 && !filas; intento++) {
-      try {
-        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const corte = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
-        const r = await fetch(`${SUPABASE_URL}/rest/v1/prendas?select=*&order=created_at.desc`, {
-          headers: { apikey: SUPABASE_ANON_KEY },
-          signal: ctrl ? ctrl.signal : undefined,
-        });
-        if (corte) clearTimeout(corte);
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        filas = await r.json();
-        // Solo se guarda si las fotos ya son links (si todavía hay fotos viejas pesadas, no entra en memoria)
-        try { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), filas })); } catch (e) {}
-      } catch (e) {
-        console.warn(`No se pudo cargar el catálogo (intento ${intento}).`, e);
-      }
+    try {
+      filas = await pedirRapido(`${SUPABASE_URL}/rest/v1/prendas?select=*&order=created_at.desc`, { headers: { apikey: SUPABASE_ANON_KEY } });
+      try { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), filas })); } catch (e) {}
+    } catch (e) {
+      console.warn("No se pudo cargar el catálogo.", e);
     }
   }
   if (!filas) return;
@@ -86,14 +108,7 @@ let DESC_LISTA = null; // lista de descuentos traída de la base (null = todaví
 async function traerDescuentos() {
   if (typeof SUPABASE_LISTO === "undefined" || !SUPABASE_LISTO) return;
   try {
-    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const corte = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/ajustes?clave=eq.descuentos&select=valor`, {
-      headers: { apikey: SUPABASE_ANON_KEY }, signal: ctrl ? ctrl.signal : undefined,
-    });
-    if (corte) clearTimeout(corte);
-    if (!r.ok) { DESC_LISTA = []; return; }
-    const filas = await r.json();
+    const filas = await pedirRapido(`${SUPABASE_URL}/rest/v1/ajustes?clave=eq.descuentos&select=valor`, { headers: { apikey: SUPABASE_ANON_KEY } }, 15000);
     DESC_LISTA = filas.length ? JSON.parse(filas[0].valor || "[]") : [];
   } catch (e) {
     DESC_LISTA = [];

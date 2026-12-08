@@ -33,18 +33,42 @@ let TIPOS = [...CATS_BASE];   // lista de tipos de prenda del panel
 let tiposEnBase = false;      // true si la base ya guarda la lista de tipos
 
 // Todas las acciones van a funciones de la base que revisan la contraseña (ROSSIPA).
-async function rpc(funcion, datos = {}) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${funcion}`, {
-    method: "POST",
+// Pedidos que solo LEEN: si la conexión se traba, se larga otro igual y gana el primero que responda.
+const RPC_LECTURA = new Set(["admin_check", "admin_listar", "admin_tipos", "admin_descuentos", "admin_permiso_subida"]);
+function rpcUnaVez(funcion, cuerpo, limite) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const corte = setTimeout(() => ctrl && ctrl.abort(), limite);
+  return fetch(`${SUPABASE_URL}/rest/v1/rpc/${funcion}`, {
+    method: "POST", cache: "no-store",
     headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_clave: clave, ...datos }),
-  });
-  const texto = await r.text();
-  if (!r.ok) {
-    if (texto.includes("contraseña incorrecta")) { salir(); throw new Error("Contraseña incorrecta"); }
+    body: cuerpo, signal: ctrl ? ctrl.signal : undefined,
+  }).then(async (r) => ({ ok: r.ok, texto: await r.text() })).finally(() => clearTimeout(corte));
+}
+async function rpc(funcion, datos = {}) {
+  const cuerpo = JSON.stringify({ p_clave: clave, ...datos });
+  let res;
+  try {
+    if (RPC_LECTURA.has(funcion)) {
+      res = await new Promise((resolve, reject) => {
+        let fallos = 0, listo = false; const timers = [];
+        const uno = () => { if (listo) return; rpcUnaVez(funcion, cuerpo, 25000)
+          .then((x) => { if (!listo) { listo = true; timers.forEach(clearTimeout); resolve(x); } })
+          .catch((e) => { if (++fallos >= 3 && !listo) { listo = true; reject(e); } }); };
+        uno(); timers.push(setTimeout(uno, 2500), setTimeout(uno, 6000));
+      });
+    } else {
+      res = await rpcUnaVez(funcion, cuerpo, 45000);
+    }
+  } catch (e) {
+    throw new Error(RPC_LECTURA.has(funcion)
+      ? "La conexión está lenta. Probá de nuevo en un ratito."
+      : "La conexión se cortó. Revisá la lista antes de volver a intentar (puede que sí se haya guardado).");
+  }
+  if (!res.ok) {
+    if (res.texto.includes("contraseña incorrecta")) { salir(); throw new Error("Contraseña incorrecta"); }
     throw new Error("No se pudo conectar con la base");
   }
-  return texto ? JSON.parse(texto) : null;
+  return res.texto ? JSON.parse(res.texto) : null;
 }
 
 // ---------------------------------------------------------------- vistas
@@ -110,16 +134,17 @@ async function pedirPermisoSubida() {
   return token;
 }
 async function subirBlob(blob) {
-  const token = await pedirPermisoSubida();
   const ext = blob.type === "image/png" ? "png" : blob.type === "image/jpeg" ? "jpg" : "webp";
-  const nombre = `${token}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
   for (let intento = 1; intento <= 3; intento++) {
+    const nombre = `${(await pedirPermisoSubida())}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
     try {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const corte = setTimeout(() => ctrl && ctrl.abort(), 40000);
       const r = await fetch(`${SUPABASE_URL}/storage/v1/object/fotos/${nombre}`, {
-        method: "POST",
+        method: "POST", signal: ctrl ? ctrl.signal : undefined,
         headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": blob.type || "image/webp", "cache-control": "31536000", "x-upsert": "false" },
         body: blob,
-      });
+      }).finally(() => clearTimeout(corte));
       if (r.ok) return `${SUPABASE_URL}/storage/v1/object/public/fotos/${nombre}`;
       if (r.status === 400 || r.status === 403) { permisoSubida = null; if (intento === 1) { await pedirPermisoSubida(); continue; } }
       throw new Error(`HTTP ${r.status}`);
