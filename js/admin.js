@@ -100,15 +100,75 @@ function achicarImagen(archivo, maxLado = 1400) {
     img.src = URL.createObjectURL(archivo);
   });
 }
+// Las fotos se guardan como archivos en Supabase Storage (carpeta "fotos") y la prenda guarda solo el link.
+// Así la tienda baja liviana y las fotos se cargan de a una, desde una red rápida.
+let permisoSubida = null; // { token, hasta }
+async function pedirPermisoSubida() {
+  if (permisoSubida && permisoSubida.hasta > Date.now()) return permisoSubida.token;
+  const token = await rpc("admin_permiso_subida");
+  permisoSubida = { token, hasta: Date.now() + 2.5 * 3600000 };
+  return token;
+}
+async function subirBlob(blob) {
+  const token = await pedirPermisoSubida();
+  const ext = blob.type === "image/png" ? "png" : blob.type === "image/jpeg" ? "jpg" : "webp";
+  const nombre = `${token}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
+  for (let intento = 1; intento <= 3; intento++) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/storage/v1/object/fotos/${nombre}`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": blob.type || "image/webp", "cache-control": "31536000", "x-upsert": "false" },
+        body: blob,
+      });
+      if (r.ok) return `${SUPABASE_URL}/storage/v1/object/public/fotos/${nombre}`;
+      if (r.status === 400 || r.status === 403) { permisoSubida = null; if (intento === 1) { await pedirPermisoSubida(); continue; } }
+      throw new Error(`HTTP ${r.status}`);
+    } catch (e) {
+      if (intento === 3) throw new Error("No se pudo subir una foto (revisá la conexión y probá de nuevo)");
+      await new Promise((ok) => setTimeout(ok, 1200 * intento));
+    }
+  }
+}
 async function subirFoto(archivo) {
   let blob;
-  try { blob = await achicarImagen(archivo, 800); }
+  try { blob = await achicarImagen(archivo, 1000); }
   catch (e) {
     // Algunos navegadores con anti-rastreo estricto (Firefox, Brave) no dejan achicar la foto: se usa la original
-    if (archivo.size > 2.5 * 1024 * 1024) throw new Error("La foto es muy pesada. Probá con una más chica o sacale una captura.");
+    if (archivo.size > 3 * 1024 * 1024) throw new Error("La foto es muy pesada. Probá con una más chica o sacale una captura.");
     blob = archivo;
   }
-  return new Promise((resolve) => { const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.readAsDataURL(blob); });
+  return subirBlob(blob);
+}
+
+// Prendas cargadas antes: sus fotos estaban guardadas dentro de la base (pesadas y lentas).
+// Al entrar al panel se pasan solas a archivos, una por una, sin que haya que hacer nada.
+let migrando = false;
+async function migrarFotosViejas() {
+  if (migrando) return;
+  const viejas = (prendas || []).filter((p) => (p.fotos || []).some((f) => typeof f === "string" && f.startsWith("data:")));
+  if (!viejas.length) return;
+  migrando = true;
+  let hechas = 0;
+  try {
+    for (const p of viejas) {
+      toast(`Optimizando fotos para que la tienda cargue rápido… ${hechas + 1}/${viejas.length}`);
+      const fotos = [];
+      for (const f of p.fotos || []) {
+        if (typeof f === "string" && f.startsWith("data:")) fotos.push(await subirBlob(await (await fetch(f)).blob()));
+        else fotos.push(f);
+      }
+      const datos = {
+        marca: p.marca || "", modelo: p.modelo || "", categoria: p.categoria, talle: p.talle || "", precio: p.precio,
+        estado: p.estado || "", detalle: p.detalle || "", medidas: Array.isArray(p.medidas) ? p.medidas : [], fotos,
+      };
+      await rpc("admin_editar", { p_id: p.id, p: datos });
+      p.fotos = fotos; hechas++;
+    }
+    toast(`¡Listo! ${hechas} prendas optimizadas 🤙`);
+    await cargar();
+  } catch (e) {
+    toast(`Se optimizaron ${hechas} de ${viejas.length}. El resto se completa la próxima vez que entres.`);
+  } finally { migrando = false; }
 }
 
 // ---------------------------------------------------------------- tipos de prenda (sumar / borrar / deshacer)
@@ -530,6 +590,7 @@ async function entrar() {
   await cargar();
   await cargarTipos();
   await cargarDescuentos();
+  migrarFotosViejas();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {

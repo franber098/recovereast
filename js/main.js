@@ -421,12 +421,8 @@ function initMenuMobile() {
     });
   });
 
-  navMobile.querySelectorAll("a.nav-mobile-link, .nav-mobile-chips a, .nav-mobile-sub-todo").forEach(link => {
-    link.addEventListener("click", () => {
-      if (navMobile.classList.contains("is-open")) {
-        toggleMenu();
-      }
-    });
+  navMobile.addEventListener("click", (e) => {
+    if (e.target.closest("a") && navMobile.classList.contains("is-open")) toggleMenu();
   });
 
   document.addEventListener("keydown", (e) => {
@@ -970,12 +966,16 @@ let carrito;
 document.addEventListener("DOMContentLoaded", async () => {
   // El carrusel arranca YA (no depende de las prendas), así no se ve el diseño viejo mientras carga la base
   initCarrusel();
+  initMenuMobile();   // el menú funciona desde el primer toque, sin esperar a la base
   // Trae las prendas cargadas desde el panel (si Supabase está configurado)
-  if (typeof cargarCatalogo === "function") await cargarCatalogo();
+  // Prendas y descuentos se piden a la vez (no uno después del otro)
+  await Promise.all([
+    typeof cargarCatalogo === "function" ? cargarCatalogo() : null,
+    typeof traerDescuentos === "function" ? traerDescuentos() : null,
+  ]);
   if (typeof cargarDescuentos === "function") await cargarDescuentos();
   carrito = new CarritoRecover();
   initCategoriasUI();
-  initMenuMobile();
   initNewsletter();
   initHome();
   initTienda();
