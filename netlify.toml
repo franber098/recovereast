@@ -85,3 +85,9 @@
   for = "/img/hero/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Video de inicio: los archivos quedaron dentro de IMG_1/img/hero
+[[redirects]]
+from = "/img/hero/*"
+to = "/IMG_1/img/hero/:splat"
+status = 200
