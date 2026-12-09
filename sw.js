@@ -5,7 +5,7 @@
 // - El catálogo y los descuentos (Supabase) nunca se guardan: siempre en vivo.
 // Para forzar que todos los celulares tomen una versión nueva, cambiá VERSION.
 // ==========================================================================
-const VERSION = "recover-v2";
+const VERSION = "recover-v3";
 const BASICOS = ["./", "./index.html", "./tienda.html", "./como-comprar.html", "./sobre-nosotros.html", "./producto.html",
   "./css/estilos.css", "./js/main.js", "./js/datos.js", "./js/config.js", "./js/productos.js", "./img/app/icon-192.png"];
 

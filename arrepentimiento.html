@@ -12,7 +12,7 @@
   
   <meta name="description" content="Formulario de revocación de compra online según la Ley 24.240 de Defensa del Consumidor de la República Argentina.">
   <!-- PROVISORIO: Reemplazar por dominio definitivo de Netlify o .com.ar -->
-  <meta property="og:image" content="https://recovereast.vercel.app/img/marca/og-image.jpg">
+  <meta property="og:image" content="https://recovereast.netlify.app/img/marca/og-image.jpg">
   <link rel="icon" href="img/nuevo/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="img/nuevo/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="img/nuevo/favicon-16.png">
@@ -165,25 +165,7 @@
             CONFIRMAR SOLICITUD DE ARREPENTIMIENTO
           </button>
         </form>
-        <script>
-          (function () {
-            var form = document.getElementById("formArrepentimiento");
-            if (!form) return;
-            form.addEventListener("submit", function (e) {
-              e.preventDefault();
-              var v = function (n) { return (form.elements[n] && form.elements[n].value || "").trim(); };
-              var fecha = new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
-              var msg = "*SOLICITUD DE ARREPENTIMIENTO (Ley 24.240)*\n\n" +
-                "Nombre: " + v("nombre") + "\n" +
-                "Email: " + v("email") + "\n" +
-                "Teléfono: " + v("telefono") + "\n" +
-                "Pedido / prenda: " + v("pedido") + "\n" +
-                (v("motivo") ? "Motivo: " + v("motivo") + "\n" : "") +
-                "Fecha de la solicitud: " + fecha;
-              window.open("https://wa.me/5493454262796?text=" + encodeURIComponent(msg), "_blank");
-            });
-          })();
-        </script>
+        <script src="js/arrepentimiento.js"></script>
       </div>
     </section>
   </main>
@@ -250,7 +232,10 @@
   <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Carrito de compras">
     <div class="cart-header">
       <h3 class="cart-title">TU CARRITO 🤙</h3>
-      <button class="cart-close-btn" id="btnCloseCart" aria-label="Cerrar carrito">✕</button>
+      <div class="cart-header-acciones">
+        <button type="button" class="cart-seguir-btn" id="btnSeguirComprando">SEGUIR COMPRANDO</button>
+        <button class="cart-close-btn" id="btnCloseCart" aria-label="Cerrar carrito">✕</button>
+      </div>
     </div>
     <div class="cart-notice-unique">
       <span>★ RECORDÁ: Cada prenda es pieza única. Las piezas se reservan cuando confirmamos el pago. Te confirmamos disponibilidad por WhatsApp.</span>

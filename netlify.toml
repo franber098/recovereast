@@ -1,0 +1,87 @@
+# =============================================================================
+# RECOVER EAST · configuración de Netlify
+# - Atajos al panel de admin (si alguien escribe /admin, lo lleva al panel)
+# - Protecciones de seguridad que el navegador aplica en cada página (punto 6)
+# =============================================================================
+
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/admin"
+  to = "/ADMINCATALOGO/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/admincatalogo"
+  to = "/ADMINCATALOGO/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/admincatalogo/"
+  to = "/ADMINCATALOGO/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/AdminCatalogo"
+  to = "/ADMINCATALOGO/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/admin-catalogo"
+  to = "/ADMINCATALOGO/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/AMINCATALOGO"
+  to = "/ADMINCATALOGO/"
+  status = 301
+  force = false
+
+[[redirects]]
+  from = "/amincatalogo"
+  to = "/ADMINCATALOGO/"
+  status = 301
+  force = false
+
+# Protecciones para TODAS las páginas
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Solo deja cargar código, fotos y datos de la propia página y de Supabase
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://eioocsyvnbhhzezwqcwn.supabase.co; media-src 'self' blob:; connect-src 'self' data: blob: https://eioocsyvnbhhzezwqcwn.supabase.co; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+    # Nadie puede meter la página adentro de otra (evita engaños tipo "clickjacking")
+    X-Frame-Options = "DENY"
+    # El navegador no adivina tipos de archivo (evita que un archivo se haga pasar por código)
+    X-Content-Type-Options = "nosniff"
+    # Al salir a otro sitio no se comparte la dirección completa
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Siempre conexión segura (https) durante 1 año
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # La página no pide cámara, micrófono ni ubicación
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# El panel de admin no aparece en Google
+[[headers]]
+  for = "/ADMINCATALOGO/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+# El "service worker" (lo que hace que la web se instale como app) siempre se revisa
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# El video de inicio se guarda en el celu/compu para no bajarlo cada vez
+[[headers]]
+  for = "/img/hero/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
