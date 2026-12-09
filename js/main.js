@@ -112,6 +112,15 @@ class CarritoRecover {
     if (this.btnClose) {
       this.btnClose.addEventListener("click", () => this.cerrar());
     }
+    // "Seguir comprando": cierra el carrito; si no estás en Ropa o en una prenda, te lleva a Ropa
+    const btnSeguir = document.getElementById("btnSeguirComprando");
+    if (btnSeguir) {
+      btnSeguir.addEventListener("click", () => {
+        this.cerrar();
+        const pag = document.body.dataset.page;
+        if (pag !== "tienda" && pag !== "producto") window.location.href = "tienda.html";
+      });
+    }
     if (this.overlay) {
       this.overlay.addEventListener("click", () => this.cerrar());
     }
@@ -235,7 +244,7 @@ class CarritoRecover {
           <p style="font-size: 0.92rem; color: var(--gris-gastado); max-width: 280px;">
             Las prendas son pieza única. Pegate una vuelta por la ropa antes de que se las lleven.
           </p>
-          <a href="tienda.html" class="btn btn-primary" style="margin-top: 0.35rem;" onclick="carrito.cerrar()">
+          <a href="tienda.html" class="btn btn-primary" style="margin-top: 0.35rem;" data-accion="cerrar-carrito">
             VER LA ROPA
           </a>
         </div>
@@ -258,7 +267,7 @@ class CarritoRecover {
           <h4 class="cart-item-title">${escaparHTML(item.nombre)}</h4>
           <span class="cart-item-price">${item.precioOriginal ? `<s class="precio-tachado">${formatearARS.format(item.precioOriginal)}</s> ` : ""}${formatearARS.format(item.precio)}${item.descuento ? ` <span class="badge-descuento-mini">-${item.descuento}%</span>` : ""}</span>
         </div>
-        <button class="cart-item-remove" onclick="carrito.quitar('${item.id}')" aria-label="Quitar ${escaparHTML(item.nombre)} del carrito">
+        <button class="cart-item-remove" data-accion="quitar" data-id="${item.id}" aria-label="Quitar ${escaparHTML(item.nombre)} del carrito">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="3 6 5 6 21 6"></polyline>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -375,7 +384,7 @@ function renderTarjetaProducto(producto) {
               VENDIDA
             </button>
           ` : `
-            <button class="btn btn-primary btn-card-buy-icon" onclick="carrito.sumar('${producto.id}')" aria-label="Sumar ${nombre} al carrito">
+            <button class="btn btn-primary btn-card-buy-icon" data-accion="sumar" data-id="${producto.id}" aria-label="Sumar ${nombre} al carrito">
               SUMAR AL CARRITO 🤙
             </button>
           `}
@@ -464,6 +473,33 @@ function initNewsletter() {
 // --------------------------------------------------------------------------
 // 5. CARRUSEL DE LA HOME
 // --------------------------------------------------------------------------
+// Video de inicio: loop continuo, sin controles, y cada visita arranca en un punto al azar
+function initHeroVideo() {
+  const v = document.getElementById("heroVideo");
+  if (!v) return;
+  const celu = window.matchMedia("(max-width: 900px)").matches;
+  v.muted = true; v.defaultMuted = true; v.loop = true; v.controls = false;
+  v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+  let saltado = false;
+  const arrancar = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  v.addEventListener("loadedmetadata", () => {
+    if (saltado) return;
+    saltado = true;
+    const d = v.duration;
+    if (isFinite(d) && d > 2) { try { v.currentTime = Math.random() * (d - 1); } catch (e) {} }
+    arrancar();
+  });
+  v.addEventListener("playing", () => v.classList.add("andando"));
+  // Si nadie lo frena (ahorro de batería, iPhone en modo bajo consumo), arranca con el primer toque
+  const destrabar = () => { if (v.paused) arrancar(); };
+  ["touchstart", "pointerdown", "scroll", "keydown"].forEach((ev) => window.addEventListener(ev, destrabar, { once: true, passive: true }));
+  // Si se pausa solo (por ejemplo, al volver a la pestaña), sigue
+  v.addEventListener("pause", () => { if (!document.hidden) setTimeout(arrancar, 300); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) arrancar(); });
+  v.src = celu ? "img/hero/hero-640.mp4" : "img/hero/hero-960.mp4";
+  v.load();
+}
+
 function initCarrusel() {
   // Carrusel de inicio: 3 fotos a la vista que pasan de forma continua (cinta sin fin, velocidad constante).
   const root = document.querySelector("[data-hero-slider]");
@@ -728,7 +764,7 @@ function initTienda() {
         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;">
           <h3 class="font-chicle" style="font-size: 2rem;">No encontramos prendas con esos filtros</h3>
           <p style="margin-top: 0.5rem; color: var(--gris-gastado);">Probá eligiendo otra categoría o desmarcando "Ocultar vendidas".</p>
-          <button class="btn btn-outline" style="margin-top: 1.25rem;" onclick="resetFiltros()">LIMPIAR FILTROS</button>
+          <button class="btn btn-outline" style="margin-top: 1.25rem;" data-accion="reset-filtros">LIMPIAR FILTROS</button>
         </div>
       `;
       return;
@@ -803,7 +839,7 @@ function initProducto() {
     "@context": "https://schema.org/",
     "@type": "Product",
     "name": producto.nombre,
-    "image": producto.fotos.map(f => `https://recovereast.vercel.app/${f}`),
+    "image": producto.fotos.map(f => `https://recovereast.netlify.app/${f}`),
     "description": producto.descripcion,
     "sku": producto.id,
     "brand": {
@@ -918,7 +954,7 @@ function initProducto() {
             ESTA PRENDA YA FUE VENDIDA 👋
           </button>
         ` : `
-          <button class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.05rem;" onclick="carrito.sumar('${producto.id}')">
+          <button class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.05rem;" data-accion="sumar" data-id="${producto.id}">
             SUMAR AL CARRITO 🤙
           </button>
         `}
@@ -965,6 +1001,7 @@ let carrito;
 
 document.addEventListener("DOMContentLoaded", async () => {
   // El carrusel arranca YA (no depende de las prendas), así no se ve el diseño viejo mientras carga la base
+  initHeroVideo();
   initCarrusel();
   initMenuMobile();   // el menú funciona desde el primer toque, sin esperar a la base
   // Trae las prendas cargadas desde el panel (si Supabase está configurado)
@@ -1027,4 +1064,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }, { passive: true });
   // Si se abre un desplegable (talle, década...) la barra no se esconde mientras se usa
   barra.addEventListener("focusin", () => barra.classList.remove("filtros-ocultos"));
+});
+
+// --------------------------------------------------------------------------
+// Botones armados por la página (sumar al carrito, quitar, limpiar filtros...).
+// Se manejan desde acá y no con "onclick" adentro del HTML: así la protección de
+// seguridad de Netlify puede bloquear cualquier código metido a escondidas.
+// --------------------------------------------------------------------------
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-accion]");
+  if (!el) return;
+  const accion = el.dataset.accion, id = el.dataset.id;
+  if (accion === "sumar" && typeof carrito !== "undefined" && carrito) carrito.sumar(id);
+  else if (accion === "quitar" && typeof carrito !== "undefined" && carrito) carrito.quitar(id);
+  else if (accion === "cerrar-carrito" && typeof carrito !== "undefined" && carrito) carrito.cerrar();
+  else if (accion === "reset-filtros" && typeof resetFiltros === "function") resetFiltros();
 });
