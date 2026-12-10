@@ -120,10 +120,72 @@ async function cargarDescuentos() {
   if (DESC_LISTA && DESC_LISTA.length) aplicarDescuentos(DESC_LISTA);
 }
 
+// --------------------------------------------------------------------------
+// PROMOS DEL CARRITO: descuentos que dependen de lo que lleva la persona
+//   cond "cantidad": llevando N prendas → descuento en la N° unidad (modo "unidad")
+//                    o en toda la compra (modo "todo")
+//   cond "monto":    comprando desde $X → descuento en toda la compra
+// (cond "directo" o sin cond = el descuento de siempre, que baja el precio de la prenda)
+// --------------------------------------------------------------------------
+let PROMOS_ACTIVAS = [];
+const ORDINALES = ["", "primera", "segunda", "tercera", "cuarta", "quinta", "sexta", "séptima", "octava", "novena", "décima"];
+function esPromoCarrito(d) { return d && (d.cond === "cantidad" || d.cond === "monto"); }
+function promoAlcanza(d, item) {
+  return d.alcance === "todo" || (d.alcance === "tipo" && item.categoria === d.tipo) || (d.alcance === "prendas" && (d.ids || []).map(String).includes(String(item.id)));
+}
+function textoPromo(d, conPct) {
+  const pct = conPct ? ` del ${d.pct}%` : "";
+  let t;
+  if (d.cond === "monto") t = `Comprando desde ${formatearPesosPromo(d.min)}, descuento${pct} en toda la compra`;
+  else if (Number(d.n) <= 1) t = `Descuento${pct} en cada prenda`;
+  else if (d.modo === "todo") t = `Llevando ${d.n} prendas, descuento${pct} en toda la compra`;
+  else t = `Llevando ${d.n} prendas, descuento${pct} en la ${ORDINALES[d.n] || d.n + "°"} unidad`;
+  if (d.alcance === "tipo") { const c = (typeof CATEGORIAS !== "undefined" ? CATEGORIAS : []).find((x) => x.id === d.tipo); t += ` (en ${c ? c.labelPlural || c.label : d.tipo})`; }
+  else if (d.alcance === "prendas") t += " (en prendas seleccionadas)";
+  return t;
+}
+function formatearPesosPromo(n) { return "$" + Number(n || 0).toLocaleString("es-AR"); }
+// Devuelve la promo que más le conviene a la persona con lo que tiene en el carrito
+function calcularPromoCarrito(items) {
+  let mejor = null;
+  PROMOS_ACTIVAS.forEach((d) => {
+    const elegibles = (items || []).filter((it) => promoAlcanza(d, it));
+    if (!elegibles.length) return;
+    let conDesc = [];
+    if (d.cond === "monto") {
+      const total = elegibles.reduce((t, it) => t + it.precio, 0);
+      if (total >= Number(d.min || 0)) conDesc = elegibles;
+    } else {
+      const n = Math.max(1, Number(d.n) || 1);
+      if (d.modo === "todo" || n === 1) { if (elegibles.length >= n) conDesc = elegibles; }
+      else {
+        const k = Math.floor(elegibles.length / n); // cada N prendas, la más barata va con descuento
+        conDesc = [...elegibles].sort((a, b) => a.precio - b.precio).slice(0, k);
+      }
+    }
+    const ahorro = conDesc.reduce((t, it) => t + Math.round(it.precio * d.pct / 100), 0);
+    if (ahorro > 0 && (!mejor || ahorro > mejor.ahorro)) mejor = { d, ahorro, texto: textoPromo(d, true), ids: conDesc.map((it) => it.id) };
+  });
+  return mejor;
+}
+// Lo que falta para activar una promo (para avisar en el carrito)
+function proximaPromo(items) {
+  for (const d of PROMOS_ACTIVAS) {
+    const elegibles = (items || []).filter((it) => promoAlcanza(d, it));
+    if (d.cond === "monto") { const total = elegibles.reduce((t, it) => t + it.precio, 0); if (total < d.min) return `Sumando ${formatearPesosPromo(d.min - total)} más tenés ${d.pct}% de descuento en toda la compra.`; }
+    else if (Number(d.n) > 1 && elegibles.length > 0 && elegibles.length < d.n) { const f = d.n - elegibles.length; return `Sumá ${f} ${f === 1 ? "prenda" : "prendas"} más y tenés ${d.pct}% de descuento${d.modo === "todo" ? " en toda la compra" : ` en la ${ORDINALES[d.n] || d.n + "°"} unidad`}.`; }
+  }
+  return "";
+}
+
 function aplicarDescuentos(lista) {
   const ahora = Date.now();
+  const vigente = (d) => d && d.pct > 0 &&
+    ahora >= new Date(d.desde + "T00:00:00-03:00").getTime() &&
+    ahora <= new Date(d.hasta + "T23:59:59-03:00").getTime();
+  PROMOS_ACTIVAS = (lista || []).filter((d) => esPromoCarrito(d) && vigente(d));
   const activos = (lista || []).filter((d) =>
-    d && d.pct > 0 &&
+    d && !esPromoCarrito(d) && d.pct > 0 &&
     ahora >= new Date(d.desde + "T00:00:00-03:00").getTime() &&
     ahora <= new Date(d.hasta + "T23:59:59-03:00").getTime());
   if (!activos.length) return;

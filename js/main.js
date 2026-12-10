@@ -219,6 +219,29 @@ class CarritoRecover {
     this.actualizarUI();
   }
 
+  // Promo del carrito (ej.: llevando 2 prendas, descuento en la segunda unidad)
+  pintarPromo(subtotal) {
+    const pie = document.querySelector(".cart-footer");
+    if (!pie) return;
+    let caja = document.getElementById("cartPromo");
+    if (!caja) {
+      caja = document.createElement("div");
+      caja.id = "cartPromo";
+      caja.className = "cart-promo";
+      pie.insertBefore(caja, this.btnCheckout || null);
+    }
+    const promo = typeof calcularPromoCarrito === "function" ? calcularPromoCarrito(this.items) : null;
+    const falta = !promo && typeof proximaPromo === "function" ? proximaPromo(this.items) : "";
+    if (promo) {
+      caja.innerHTML = `<div class="cart-promo-row"><span>🎁 ${escaparHTML(promo.texto)}</span><b>- ${formatearARS.format(promo.ahorro)}</b></div>
+        <div class="cart-promo-total"><span>TOTAL CON PROMO:</span><b>${formatearARS.format(subtotal - promo.ahorro)}</b></div>`;
+      caja.hidden = false;
+    } else if (falta) {
+      caja.innerHTML = `<div class="cart-promo-falta">🎁 ${escaparHTML(falta)}</div>`;
+      caja.hidden = false;
+    } else { caja.innerHTML = ""; caja.hidden = true; }
+  }
+
   calcularSubtotal() {
     return this.items.reduce((total, item) => total + item.precio, 0);
   }
@@ -233,6 +256,7 @@ class CarritoRecover {
     if (this.subtotalEl) {
       this.subtotalEl.textContent = formatearARS.format(subtotal);
     }
+    this.pintarPromo(subtotal);
 
     if (!this.itemsContainer) return;
 
@@ -308,6 +332,11 @@ class CarritoRecover {
     });
 
     mensaje += `\n*Subtotal:* ${formatearARS.format(subtotal)}`;
+    const promo = typeof calcularPromoCarrito === "function" ? calcularPromoCarrito(this.items) : null;
+    if (promo) {
+      mensaje += `\n*Promo:* ${promo.texto} → - ${formatearARS.format(promo.ahorro)}`;
+      mensaje += `\n*Total con promo:* ${formatearARS.format(subtotal - promo.ahorro)}`;
+    }
     mensaje += `\n\n¿Me confirman disponibilidad y los datos para abonar? ¡Muchas gracias!`;
 
     const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
@@ -1011,6 +1040,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     typeof traerDescuentos === "function" ? traerDescuentos() : null,
   ]);
   if (typeof cargarDescuentos === "function") await cargarDescuentos();
+  pintarAvisoPromos();
   carrito = new CarritoRecover();
   initCategoriasUI();
   initNewsletter();
@@ -1080,3 +1110,13 @@ document.addEventListener("click", (e) => {
   else if (accion === "cerrar-carrito" && typeof carrito !== "undefined" && carrito) carrito.cerrar();
   else if (accion === "reset-filtros" && typeof resetFiltros === "function") resetFiltros();
 });
+
+// Debajo del título de Ropa: la promo activa (solo mientras dura según el calendario del panel)
+function pintarAvisoPromos() {
+  const banner = document.querySelector(".page-banner--tienda");
+  if (!banner || typeof PROMOS_ACTIVAS === "undefined" || !PROMOS_ACTIVAS.length) return;
+  const textos = [...new Set(PROMOS_ACTIVAS.map((d) => textoPromo(d, false)))];
+  let p = document.getElementById("bannerPromo");
+  if (!p) { p = document.createElement("p"); p.id = "bannerPromo"; p.className = "banner-promo"; banner.appendChild(p); }
+  p.innerHTML = textos.map((t) => `<span>🎁 ${escaparHTML(t)}</span>`).join("");
+}

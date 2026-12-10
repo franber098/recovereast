@@ -122,13 +122,35 @@
       <!-- ---------- DESCUENTOS ---------- -->
       <section class="bloque" id="bloqueDesc">
         <h2>Descuentos</h2>
-        <p class="muted">Elegí el porcentaje, a qué prendas se aplica y desde qué día hasta qué día. La tienda calcula sola el precio nuevo y lo muestra tachado. Empieza a las 00:00 del primer día y termina a las 23:59 del último.</p>
+        <p class="muted">Elegí el porcentaje, cuándo se aplica (siempre, por cantidad de prendas o por monto de compra), a qué prendas y desde qué día hasta qué día. Si es "siempre", la tienda muestra el precio nuevo tachado; si es por cantidad o por monto, el descuento se calcula solo en el carrito y aparece un aviso en Ropa. Empieza a las 00:00 del primer día y termina a las 23:59 del último.</p>
         <p class="aviso-editar" id="descSinBase" hidden>Para guardar descuentos falta correr la actualización 3 de la base (ver GUIA_PANEL_ADMIN.md).</p>
         <div class="desc-grid">
           <div>
             <label>Porcentaje *</label>
             <div class="chips" id="chipsPct"></div>
             <div class="pct-otro" id="pctOtroWrap" hidden><input id="pctOtro" inputmode="numeric" placeholder="Ej: 30"><span>%</span></div>
+
+            <label>¿Cuándo se aplica? *</label>
+            <div class="chips" id="chipsCond">
+              <button type="button" class="chip" data-cond="directo" aria-pressed="true">Siempre (baja el precio)</button>
+              <button type="button" class="chip" data-cond="cantidad" aria-pressed="false">Por cantidad de prendas</button>
+              <button type="button" class="chip" data-cond="monto" aria-pressed="false">Por monto de compra</button>
+            </div>
+            <div id="condCantidad" hidden>
+              <p class="muted ayuda-chips">¿Cuántas prendas tiene que llevar?</p>
+              <div class="chips" id="chipsN"></div>
+              <div class="pct-otro" id="nOtroWrap" hidden><input id="nOtro" inputmode="numeric" placeholder="Ej: 3"><span>prendas</span></div>
+              <p class="muted ayuda-chips">¿Dónde va el descuento?</p>
+              <div class="chips" id="chipsModo">
+                <button type="button" class="chip" data-modo="unidad" aria-pressed="true">En la última unidad (ej.: la 2da)</button>
+                <button type="button" class="chip" data-modo="todo" aria-pressed="false">En toda la compra</button>
+              </div>
+            </div>
+            <div id="condMonto" hidden>
+              <p class="muted ayuda-chips">¿Desde qué monto de compra?</p>
+              <div class="chips" id="chipsMin"></div>
+              <div class="pct-otro" id="minOtroWrap" hidden><span>$</span><input id="minOtro" inputmode="numeric" placeholder="Ej: 100.000"></div>
+            </div>
 
             <label>¿A qué prendas? *</label>
             <div class="chips" id="chipsAlcance">

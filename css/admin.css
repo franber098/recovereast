@@ -191,3 +191,4 @@ code { background: var(--crema-tostada); padding: 1px 5px; border-radius: 4px; }
 .extra-sumar { display: grid; place-items: center; text-align: center; border: 2.5px dashed var(--negro); background: var(--crema); cursor: pointer; font-family: Righteous, sans-serif; font-size: .75rem; letter-spacing: .04em; padding: .3rem; text-transform: none; }
 .extra-sumar b { display: block; font-size: 1.6rem; line-height: 1; }
 .extra-sumar.over { background: var(--lima); }
+#minOtroWrap { max-width: 230px; } #nOtroWrap { max-width: 200px; } #chipsCond, #chipsN, #chipsModo, #chipsMin { margin-bottom: .4rem; }

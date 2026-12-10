@@ -669,8 +669,20 @@ document.addEventListener("DOMContentLoaded", async () => {
 // Cada descuento: { id, pct, alcance: "todo" | "tipo" | "prendas", tipo, ids, desde: "AAAA-MM-DD", hasta: "AAAA-MM-DD" }
 let DESCUENTOS = [];
 let descEnBase = false;
-const desc = { pct: 10, alcance: "todo", tipo: "", ids: new Set() };
+const desc = { pct: 10, alcance: "todo", tipo: "", ids: new Set(), cond: "directo", n: 2, modo: "unidad", min: 50000 };
 const PCTS = [5, 10, 15, 20];
+const CANTIDADES = [1, 2, 5];
+const MONTOS = [50000, 250000];
+const ORDINALES = ["", "primera", "segunda", "tercera", "cuarta", "quinta", "sexta", "séptima", "octava", "novena", "décima"];
+const esPromoCarrito = (d) => d && (d.cond === "cantidad" || d.cond === "monto");
+function textoCond(d) {
+  if (d.cond === "monto") return `comprando desde ${ars.format(d.min)}, en toda la compra`;
+  if (d.cond === "cantidad") {
+    if (Number(d.n) <= 1) return "en cada prenda (desde 1 unidad)";
+    return d.modo === "todo" ? `llevando ${d.n} prendas, en toda la compra` : `llevando ${d.n} prendas, en la ${ORDINALES[d.n] || d.n + "°"} unidad`;
+  }
+  return "";
+}
 const hoyISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const inicioDia = (f) => new Date(f + "T00:00:00-03:00").getTime();
 const finDia = (f) => new Date(f + "T23:59:59-03:00").getTime();
@@ -690,7 +702,7 @@ function aplicaA(d, p) {
 // el mayor descuento activo que le toca a una prenda (o null)
 function descuentoActivo(p) {
   let mejor = null;
-  DESCUENTOS.forEach((d) => { if (estadoDesc(d) === "activo" && aplicaA(d, p) && (!mejor || d.pct > mejor.pct)) mejor = d; });
+  DESCUENTOS.forEach((d) => { if (!esPromoCarrito(d) && estadoDesc(d) === "activo" && aplicaA(d, p) && (!mejor || d.pct > mejor.pct)) mejor = d; });
   return mejor;
 }
 function textoAlcance(d) {
@@ -715,7 +727,26 @@ function pctElegido() {
   const n = parseInt($("pctOtro").value.replace(/\D/g, ""), 10);
   return Number.isFinite(n) ? n : 0;
 }
+function nElegido() {
+  if (desc.n !== "OTRO") return desc.n;
+  const n = parseInt(($("nOtro").value || "").replace(/\D/g, ""), 10); return Number.isFinite(n) ? n : 0;
+}
+function minElegido() {
+  if (desc.min !== "OTRO") return desc.min;
+  const n = parseInt(($("minOtro").value || "").replace(/\D/g, ""), 10); return Number.isFinite(n) ? n : 0;
+}
+function pintarCond() {
+  $("chipsCond").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.cond === desc.cond));
+  $("condCantidad").hidden = desc.cond !== "cantidad";
+  $("condMonto").hidden = desc.cond !== "monto";
+  $("chipsN").innerHTML = [...CANTIDADES, "OTRO"].map((v) => `<button type="button" class="chip" data-n="${v}" aria-pressed="${desc.n === v}">${v === "OTRO" ? "Otro…" : v === 1 ? "1 prenda" : v + " prendas"}</button>`).join("");
+  $("nOtroWrap").hidden = desc.n !== "OTRO";
+  $("chipsModo").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.modo === desc.modo));
+  $("chipsMin").innerHTML = [...MONTOS, "OTRO"].map((v) => `<button type="button" class="chip" data-min="${v}" aria-pressed="${desc.min === v}">${v === "OTRO" ? "Otro…" : "Desde " + ars.format(v)}</button>`).join("");
+  $("minOtroWrap").hidden = desc.min !== "OTRO";
+}
 function pintarDescForm() {
+  pintarCond();
   $("chipsPct").innerHTML = [...PCTS, "OTRO"].map((v) => `<button type="button" class="chip" data-pct="${v}" aria-pressed="${desc.pct === v}">${v === "OTRO" ? "Otro…" : v + "%"}</button>`).join("");
   $("pctOtroWrap").hidden = desc.pct !== "OTRO";
   $("chipsAlcance").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.alc === desc.alcance));
@@ -738,6 +769,17 @@ function pintarPreview() {
   const pct = pctElegido();
   const lista = prendasAlcanzadas();
   let html = `<h4>Así queda ${pct ? `<span class="badge-pct">-${pct}%</span>` : ""}</h4>`;
+  if (pct && desc.cond !== "directo") {
+    const d = { cond: desc.cond, n: nElegido(), modo: desc.modo, min: minElegido() };
+    html += `<p><b>-${pct}% ${esc(textoCond(d))}</b>${desc.alcance !== "todo" ? ` · ${esc(textoAlcance({ alcance: desc.alcance, tipo: desc.tipo, ids: [...desc.ids] }))}` : ""}.</p>`;
+    if (desc.cond === "cantidad" && d.n > 1 && desc.modo !== "todo") html += `<p class="muted">Ejemplo: lleva 2 prendas de ${ars.format(30000)} y ${ars.format(20000)}: la más barata queda en <b class="precio-nuevo">${ars.format(precioConDesc(20000, pct))}</b>. Si lleva el doble, se repite.</p>`;
+    else if (desc.cond === "cantidad") html += `<p class="muted">Ejemplo: llevando ${d.n || "N"} prendas, todo el carrito tiene ${pct}% menos.</p>`;
+    else html += `<p class="muted">Ejemplo: un carrito de ${ars.format(Math.max(d.min, 1))} queda en <b class="precio-nuevo">${ars.format(precioConDesc(Math.max(d.min, 1), pct))}</b>.</p>`;
+    html += `<p class="muted">En la tienda los precios no cambian: el descuento aparece en el carrito y en el mensaje de WhatsApp, y en Ropa se muestra el aviso de la promo.</p>`;
+    const dd = $("descDesde").value, hh = $("descHasta").value;
+    if (dd && hh) html += `<p class="muted" style="margin-top:.7rem">Del <b>${fechaLinda(dd)}</b> (00:00) al <b>${fechaLinda(hh)}</b> (23:59).</p>`;
+    $("descPreview").innerHTML = html; return;
+  }
   if (!pct) html += `<p class="muted">Elegí un porcentaje.</p>`;
   else if (!lista.length) html += `<p class="muted">Ejemplo: una prenda de ${ars.format(25000)} queda en <b class="precio-nuevo">${ars.format(precioConDesc(25000, pct))}</b>.</p>`;
   else {
@@ -756,7 +798,7 @@ function pintarListaDesc() {
     const est = estadoDesc(d);
     return `<div class="desc-item" data-desc="${d.id}">
       <span class="desc-estado ${est}">${est.toUpperCase()}</span>
-      <div class="desc-info"><b>-${d.pct}%</b> en ${esc(textoAlcance(d))}<br><span class="muted">Del ${fechaLinda(d.desde)} al ${fechaLinda(d.hasta)}</span></div>
+      <div class="desc-info"><b>-${d.pct}%</b> ${esPromoCarrito(d) ? esc(textoCond(d)) + " · " : "en "}${esc(textoAlcance(d))}<br><span class="muted">Del ${fechaLinda(d.desde)} al ${fechaLinda(d.hasta)}</span></div>
       <button class="btn btn-rojo btn-mini" data-borrar-desc="${d.id}">ELIMINAR</button>
     </div>`;
   }).join("");
@@ -770,22 +812,29 @@ async function guardarNuevoDesc() {
   if (!desde) err.push("el día que empieza");
   if (!hasta) err.push("el día que termina");
   if (desc.alcance === "prendas" && !desc.ids.size) err.push("al menos una prenda");
+  if (desc.cond === "cantidad" && !(nElegido() >= 1 && nElegido() <= 50)) err.push("cuántas prendas (de 1 a 50)");
+  if (desc.cond === "monto" && !(minElegido() >= 1000)) err.push("el monto mínimo (desde $1.000)");
   if (err.length) { $("descError").textContent = "Falta " + err.join(", ") + "."; return; }
   if (hasta < desde) { $("descError").textContent = "El día que termina tiene que ser igual o después del que empieza."; return; }
   if (finDia(hasta) < Date.now()) { $("descError").textContent = "Esa fecha de fin ya pasó."; return; }
   $("descError").textContent = "";
-  const nuevo = { id: "d" + Date.now(), pct, alcance: desc.alcance, tipo: desc.alcance === "tipo" ? desc.tipo : "", ids: desc.alcance === "prendas" ? [...desc.ids] : [], desde, hasta };
+  const nuevo = { id: "d" + Date.now(), pct, alcance: desc.alcance, tipo: desc.alcance === "tipo" ? desc.tipo : "", ids: desc.alcance === "prendas" ? [...desc.ids] : [], desde, hasta, cond: desc.cond };
+  if (desc.cond === "cantidad") { nuevo.n = nElegido(); nuevo.modo = desc.modo; }
+  if (desc.cond === "monto") nuevo.min = minElegido();
   const n = prendasAlcanzadas().length;
-  if (!(await confirmar({ titulo: "¿Guardar este descuento?", texto: `-${pct}% en ${textoAlcance(nuevo)}${desc.alcance !== "todo" ? ` (${n} ${n === 1 ? "prenda" : "prendas"})` : ""}, del ${fechaLinda(desde)} al ${fechaLinda(hasta)}. La tienda muestra el precio nuevo automáticamente en esas fechas.`, ok: "GUARDAR", tipo: "verde" }))) return;
+  if (!(await confirmar({ titulo: "¿Guardar este descuento?", texto: esPromoCarrito(nuevo)
+    ? `-${pct}% ${textoCond(nuevo)} (${textoAlcance(nuevo)}), del ${fechaLinda(desde)} al ${fechaLinda(hasta)}. Se calcula solo en el carrito y en Ropa aparece el aviso de la promo.`
+    : `-${pct}% en ${textoAlcance(nuevo)}${desc.alcance !== "todo" ? ` (${n} ${n === 1 ? "prenda" : "prendas"})` : ""}, del ${fechaLinda(desde)} al ${fechaLinda(hasta)}. La tienda muestra el precio nuevo automáticamente en esas fechas.`, ok: "GUARDAR", tipo: "verde" }))) return;
   DESCUENTOS.push(nuevo);
   try { await guardarDescuentos(); }
   catch (e) { DESCUENTOS.pop(); $("descError").textContent = "No se pudo guardar: " + e.message; return; }
   desc.ids.clear(); pintarDescForm(); pintarListaDesc(); pintar();
   toast(`Descuento del ${pct}% guardado 🤙`);
+  desc.cond = "directo"; pintarCond(); pintarPreview();
 }
 async function borrarDesc(id) {
   const d = DESCUENTOS.find((x) => x.id === id); if (!d) return;
-  if (!(await confirmar({ titulo: "¿Eliminar este descuento?", texto: `-${d.pct}% en ${textoAlcance(d)} (del ${fechaLinda(d.desde)} al ${fechaLinda(d.hasta)}). Las prendas vuelven a su precio normal. Si te equivocaste, después tocá DESHACER.`, ok: "ELIMINAR", tipo: "rojo" }))) return;
+  if (!(await confirmar({ titulo: "¿Eliminar este descuento?", texto: `-${d.pct}% ${esPromoCarrito(d) ? textoCond(d) + " · " : "en "}${textoAlcance(d)} (del ${fechaLinda(d.desde)} al ${fechaLinda(d.hasta)}). ${esPromoCarrito(d) ? "La promo deja de aplicarse." : "Las prendas vuelven a su precio normal."} Si te equivocaste, después tocá DESHACER.`, ok: "ELIMINAR", tipo: "rojo" }))) return;
   const pos = DESCUENTOS.indexOf(d);
   DESCUENTOS.splice(pos, 1);
   try { await guardarDescuentos(); } catch (e) { DESCUENTOS.splice(pos, 0, d); toast("Error: " + e.message); return; }
@@ -799,8 +848,16 @@ function prepararDescuentos() {
   $("descDesde").value = hoyISO(); $("descDesde").min = hoyISO();
   const fin = new Date(); fin.setDate(fin.getDate() + 7);
   $("descHasta").value = new Date(fin.getTime() - fin.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  // Temporada de la promo "la 2da con off": del 09/12/2026 al 15/01/2027 (viene ya puesta para no equivocarse)
+  if (hoyISO() <= "2027-01-15") $("descHasta").value = "2027-01-15";
   $("chipsPct").onclick = (e) => { const b = e.target.closest("[data-pct]"); if (!b) return; desc.pct = b.dataset.pct === "OTRO" ? "OTRO" : Number(b.dataset.pct); pintarDescForm(); if (desc.pct === "OTRO") $("pctOtro").focus(); };
   $("pctOtro").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 2); pintarPreview(); });
+  $("chipsCond").onclick = (e) => { const b = e.target.closest("[data-cond]"); if (!b) return; desc.cond = b.dataset.cond; pintarCond(); pintarPreview(); };
+  $("chipsN").onclick = (e) => { const b = e.target.closest("[data-n]"); if (!b) return; desc.n = b.dataset.n === "OTRO" ? "OTRO" : Number(b.dataset.n); pintarCond(); pintarPreview(); if (desc.n === "OTRO") $("nOtro").focus(); };
+  $("chipsModo").onclick = (e) => { const b = e.target.closest("[data-modo]"); if (!b) return; desc.modo = b.dataset.modo; pintarCond(); pintarPreview(); };
+  $("chipsMin").onclick = (e) => { const b = e.target.closest("[data-min]"); if (!b) return; desc.min = b.dataset.min === "OTRO" ? "OTRO" : Number(b.dataset.min); pintarCond(); pintarPreview(); if (desc.min === "OTRO") $("minOtro").focus(); };
+  $("nOtro").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 2); pintarPreview(); });
+  $("minOtro").addEventListener("input", (e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 9); e.target.value = v ? Number(v).toLocaleString("es-AR") : ""; pintarPreview(); });
   $("chipsAlcance").onclick = (e) => { const b = e.target.closest("[data-alc]"); if (!b) return; desc.alcance = b.dataset.alc; pintarDescForm(); };
   $("chipsDescTipo").onclick = (e) => { const b = e.target.closest("[data-dtipo]"); if (!b) return; desc.tipo = b.dataset.dtipo; pintarDescForm(); };
   $("descPrendas").onclick = (e) => { const b = e.target.closest("[data-did]"); if (!b) return; const id = b.dataset.did; desc.ids.has(id) ? desc.ids.delete(id) : desc.ids.add(id); b.setAttribute("aria-pressed", desc.ids.has(id)); pintarPreview(); };

@@ -1,26 +1,26 @@
 // ==========================================================================
 // RECOVER EAST · PROMO DE DICIEMBRE (alert animado al entrar a la Tienda)
 // ==========================================================================
-// Se muestra desde que se sube hasta el 31/12/2026 a las 23:59 (hora Argentina).
+// Se muestra hasta el 15/01/2027 a las 23:59 (hora Argentina): la promo va del 09/12/2026 al 15/01/2027.
 // Aparece UNA vez por pestaña: si cerrás la pestaña/página y volvés a entrar a la Tienda, aparece de nuevo.
 // Para sacarla antes: borrar la línea <script src="js/promo.js"> de tienda.html.
 // ==========================================================================
 (function () {
-  const FIN = new Date("2027-01-01T00:00:00-03:00");   // deja de mostrarse al terminar diciembre
+  const FIN = new Date("2027-01-16T00:00:00-03:00");   // deja de mostrarse al terminar el 15 de enero (y la cuenta regresiva llega a cero ahí)
   if (Date.now() >= FIN.getTime()) return;
   const CLAVE = "recover_promo_vista";
   try { if (sessionStorage.getItem(CLAVE)) return; sessionStorage.setItem(CLAVE, "1"); } catch (e) {}
 
   const R = "img/alert-diciembre/capas-animacion/";
   const html = `
-    <div class="promo-dim" id="promoDim" role="dialog" aria-modal="true" aria-label="15% OFF en toda la tienda, solo diciembre">
+    <div class="promo-dim" id="promoDim" role="dialog" aria-modal="true" aria-label="La 2da con off: llevando 2 prendas, descuento en la segunda unidad. Solo diciembre">
       <div class="promo-wrap">
         <div class="promo-card" id="promoCard">
           <img class="promo-capa promo-fondo" src="${R}fondo.webp" alt="">
-          <img class="promo-capa promo-num" src="${R}numero.webp" alt="15%">
-          <img class="promo-capa promo-off" src="${R}off.webp" alt="OFF">
+          <img class="promo-capa promo-num" src="${R}numero-2da.webp" alt="La 2da">
+          <img class="promo-capa promo-off" src="${R}off-2da.webp" alt="con off">
           <img class="promo-capa promo-pibe" src="${R}pibe.webp" alt="">
-          <img class="promo-capa promo-toda" src="${R}toda.webp" alt="En toda la tienda">
+          <img class="promo-capa promo-toda" src="${R}toda-2da.webp" alt="Llevando 2 prendas, descuento en la segunda unidad">
           <img class="promo-capa promo-dic" src="${R}diciembre.webp" alt="Solo diciembre">
           <img class="promo-capa promo-marca" src="${R}marca.webp" alt="Recover East">
           <img class="promo-capa promo-cintas" src="${R}cintas.webp" alt="">
@@ -70,7 +70,7 @@
   }
 
   // espera a que carguen las imágenes para que la animación no salga cortada
-  const capas = ["fondo", "numero", "off", "pibe", "toda", "diciembre", "marca", "cintas"].map((n) => new Promise((ok) => {
+  const capas = ["fondo", "numero-2da", "off-2da", "pibe", "toda-2da", "diciembre", "marca", "cintas"].map((n) => new Promise((ok) => {
     const i = new Image(); i.onload = i.onerror = ok; i.src = R + n + ".webp";
   }));
   const arrancar = () => Promise.all(capas).then(() => setTimeout(abrir, 500));
