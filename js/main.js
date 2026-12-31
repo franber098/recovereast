@@ -525,7 +525,7 @@ function initHeroVideo() {
   // Si se pausa solo (por ejemplo, al volver a la pestaña), sigue
   v.addEventListener("pause", () => { if (!document.hidden) setTimeout(arrancar, 300); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) arrancar(); });
-  v.src = celu ? "img/hero/hero-640.mp4" : "img/hero/hero-960.mp4";
+  v.src = celu ? "img/hero/hero2-640.mp4" : "img/hero/hero2-960.mp4";
   v.load();
 }
 

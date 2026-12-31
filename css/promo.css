@@ -23,7 +23,7 @@ html.promo-abierta { overflow: hidden; }
 .promo-num   { left: 3.61%;  top: 10.5%;  width: 68.89%; opacity: 0; }
 .promo-off   { left: 6.3%;   top: 37%;    width: 54.44%; opacity: 0; }
 .promo-toda  { left: 3.15%;  top: 63.6%;  width: 58.15%; opacity: 0; }
-.promo-dic   { left: 5.28%;  top: 75.48%; width: 59.17%; opacity: 0; }
+.promo-dic   { left: 5.28%;  top: 75.48%; width: 46%; opacity: 0; }
 .promo-marca { left: 58.43%; top: 3.56%;  width: 38.43%; opacity: 0; }
 .promo-pibe  { left: 64.17%; top: 24.15%; width: 35.83%; opacity: 0; transform-origin: 50% 100%; }
 .promo-cintas{ left: 2.87%;  top: 2.22%;  width: 91.2%;  opacity: 0; }
@@ -82,3 +82,6 @@ html.promo-abierta { overflow: hidden; }
   .promo-cuenta-nums span { min-width: 44px; }
   .promo-cuenta-nums b { font-size: 1.6rem; }
 }
+
+/* "VER LA ROPA" ahora es un link a la sección Ropa */
+a.promo-cta { display: inline-block; text-decoration: none; text-align: center; }
