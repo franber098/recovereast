@@ -18,17 +18,18 @@
   capa.setAttribute("role", "button");
   capa.setAttribute("tabindex", "0");
   capa.setAttribute("aria-label", "Tocá para entrar a RECOVER EAST");
-  // Celular parado (pantalla vertical): versión vertical de la animación, más cerca de la mano y el óvalo
+  // Celular parado (pantalla vertical): la misma animación, dentro de una ventana con borde (estilo sticker),
+  // más grande y recortada a los costados. El brazo entra desde el borde de abajo de la ventana, con su largo real.
   const vertical = window.matchMedia && matchMedia("(max-aspect-ratio: 4/5)").matches;
   if (vertical) capa.classList.add("vertical");
-  const inicio = vertical ? "inicio-vertical.jpg?v=1" : "inicio.jpg?v=2";
-  const video = vertical ? "intro-vertical.mp4?v=1" : "intro.mp4?v=2";
   capa.innerHTML = `
-    <img class="intro-inicio" src="${R}${inicio}" alt="" draggable="false">
+    <div class="intro-ventana">
+    <img class="intro-inicio" src="${R}inicio.jpg?v=2" alt="" draggable="false">
     <video class="intro-video" id="introVideo" muted playsinline preload="auto">
-      <source src="${R}${video}" type="video/mp4">
+      <source src="${R}intro.mp4?v=2" type="video/mp4">
     </video>
-    <div class="intro-marco"><img class="intro-tocar" src="${R}tocar.png?v=3" alt="Tocá para entrar" draggable="false"></div>`;
+    <div class="intro-marco"><img class="intro-tocar" src="${R}tocar.png?v=3" alt="Tocá para entrar" draggable="false"></div>
+    </div>`;
 
   let cerrada = false;
   function cerrar(rapido) {
@@ -48,9 +49,11 @@
     function programar() {
       if (cerrada || !window.Sonido) return;
       const off = v.currentTime;
-      const ini = 0.22, fin = 1.37;
+      // medido cuadro por cuadro en el video: la pintura aparece en 0,50 s y el logo queda completo en 1,40 s
+      const ini = 0.50, fin = 1.40;
+      if (off < 0.30 && Sonido.sacudida) Sonido.sacudida(Math.max(0, 0.08 - off), 3);   // la mano entra sacudiendo la lata
       if (off < fin) Sonido.spray(Math.max(0, ini - off), fin - Math.max(ini, off), 0.35);
-      if (off < 1.56) Sonido.brillo(Math.max(0, 1.54 - off));
+      if (off < 1.44) Sonido.brillo(Math.max(0, 1.42 - off));                          // «ting» apenas termina de pintar
     }
 
     function arrancar() {

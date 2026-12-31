@@ -55,13 +55,21 @@ html.intro-activa, html.intro-activa body { overflow: hidden; }
 .intro-capa:not(.esperando) .intro-tocar { opacity: 0; transition: opacity .2s; animation: none; }
 @keyframes introLatido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
-/* Celular parado: video vertical (720x1560) que llena la pantalla; el óvalo queda al 43% de la altura */
-.intro-capa.vertical { container-type: size; }
-.intro-capa.vertical .intro-inicio, .intro-capa.vertical .intro-video { object-fit: cover; object-position: 50% 43%; }
-.intro-capa.vertical .intro-marco {
-  aspect-ratio: 720 / 1560;
-  width: max(100cqw, 100cqh * 720 / 1560);
-  top: calc((100cqh - max(100cqh, 100cqw * 1560 / 720)) * 0.43);
-  transform: translateX(-50%);
+/* La ventana solo existe como caja en el celular parado; en la compu no cambia nada */
+.intro-ventana { display: contents; }
+
+/* Celular parado: la animación dentro de una ventana estilo sticker (borde negro + sombra lima).
+   Se ve el recorte del video de x=318 a x=1288 (de 1600): óvalo completo y la mano más grande.
+   El brazo se corta en el borde de abajo de la ventana, como en cualquier video: largo real, nada estirado. */
+.intro-capa.vertical .intro-ventana {
+  display: block; position: relative; overflow: hidden;
+  width: min(90vw, 62vh); aspect-ratio: 970 / 900;
+  border: 3px solid #191715; border-radius: 22px; background: #F2EADD;
+  box-shadow: 7px 7px 0 #B1E416, 7px 7px 0 3px #191715;
+  transform: translateY(-3vh);
 }
-.intro-capa.vertical .intro-tocar { left: 16.49%; top: 40.95%; width: 66.3%; }
+.intro-capa.vertical .intro-inicio, .intro-capa.vertical .intro-video {
+  inset: 0 auto auto -32.78%; width: 164.95%; max-width: none; height: 100%; object-fit: fill;
+}
+.intro-capa.vertical .intro-marco { inset: 0; width: 100%; aspect-ratio: auto; transform: none; }
+.intro-capa.vertical .intro-tocar { left: 11.65%; top: 44.44%; width: 75.88%; }
