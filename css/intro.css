@@ -54,3 +54,14 @@ html.intro-activa, html.intro-activa body { overflow: hidden; }
 .intro-capa:hover .intro-tocar { filter: drop-shadow(0 0 6px rgba(177,228,22,.55)); }
 .intro-capa:not(.esperando) .intro-tocar { opacity: 0; transition: opacity .2s; animation: none; }
 @keyframes introLatido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* Celular parado: video vertical (720x1560) que llena la pantalla; el óvalo queda al 43% de la altura */
+.intro-capa.vertical { container-type: size; }
+.intro-capa.vertical .intro-inicio, .intro-capa.vertical .intro-video { object-fit: cover; object-position: 50% 43%; }
+.intro-capa.vertical .intro-marco {
+  aspect-ratio: 720 / 1560;
+  width: max(100cqw, 100cqh * 720 / 1560);
+  top: calc((100cqh - max(100cqh, 100cqw * 1560 / 720)) * 0.43);
+  transform: translateX(-50%);
+}
+.intro-capa.vertical .intro-tocar { left: 16.49%; top: 40.95%; width: 66.3%; }

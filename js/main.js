@@ -160,7 +160,7 @@ class CarritoRecover {
     if (this.drawer && this.overlay) {
       this.drawer.classList.add("is-open");
       this.overlay.classList.add("is-visible");
-      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
       if (this.btnOpen) this.btnOpen.setAttribute("aria-expanded", "true");
       if (this.btnClose) this.btnClose.focus();
     }
@@ -170,7 +170,7 @@ class CarritoRecover {
     if (this.drawer && this.overlay) {
       this.drawer.classList.remove("is-open");
       this.overlay.classList.remove("is-visible");
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
       if (this.btnOpen) {
         this.btnOpen.setAttribute("aria-expanded", "false");
         this.btnOpen.focus();
@@ -441,7 +441,7 @@ function initMenuMobile() {
     const isOpen = navMobile.classList.toggle("is-open");
     btnHamburger.classList.toggle("is-active");
     btnHamburger.setAttribute("aria-expanded", isOpen);
-    document.body.style.overflow = isOpen ? "hidden" : "";
+    document.documentElement.style.overflow = isOpen ? "hidden" : "";
     btnHamburger.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
     if (dim) dim.hidden = !isOpen;
   }

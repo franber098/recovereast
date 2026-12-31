@@ -1,12 +1,12 @@
 // ==========================================================================
 // RECOVER EAST · Spray del cursor
 // Al hacer clic sale un disparo de pintura en aerosol desde la boquilla de la mano,
-// queda un segundo y se desvanece, con sonido de aerosol. En celular sale donde tocás.
+// queda manchada unos segundos (con chorreados que bajan) y se desvanece. En celular sale donde tocás.
 // ==========================================================================
 (function () {
 
   const COLORES = [[58, 203, 206], [177, 228, 22], [25, 23, 21]]; // celeste, lima, negro
-  const QUEDA = 900, SE_VA = 450;                                   // ms visible y ms de desvanecido
+  const QUEDA = 3200, SE_VA = 1600;                                 // ms que queda la mancha y ms que tarda en irse
   let lienzo, ctx, dpr = 1, manchas = [], animando = false;
 
   function crearLienzo() {
@@ -43,7 +43,15 @@
       const ang = Math.PI + (Math.random() - 0.5) * 1.2, dist = 20 + Math.random() * 55;
       puntos.push({ x: x + Math.cos(ang) * dist, y: y + Math.sin(ang) * dist, r: 0.8 + Math.random(), a: 0.7, t: 60 + Math.random() * 80, negro: true });
     }
-    manchas.push({ x, y, r, g, b, puntos, nace: performance.now() });
+    // chorreados: 2 a 4 gotas que bajan despacito desde lo más cargado de la mancha (pintura fresca)
+    const chorros = [];
+    const cant = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < cant; i++) {
+      chorros.push({ x: x - 12 - Math.random() * 60, y: y - 6 + Math.random() * 14, largo: 18 + Math.random() * 46,
+        ancho: 1.4 + Math.random() * 1.6, demora: 250 + Math.random() * 500, dura: 1400 + Math.random() * 1400 });
+    }
+    manchas.push({ x, y, r, g, b, puntos, chorros, nace: performance.now() });
+    if (manchas.length > 30) manchas.shift();                     // tope para no cargar el celu
     if (!animando) { animando = true; requestAnimationFrame(dibujar); }
   }
 
@@ -63,6 +71,14 @@
         if (edad < p.t) return;
         ctx.fillStyle = p.negro ? `rgba(25,23,21,${p.a * fade})` : `rgba(${m.r},${m.g},${m.b},${p.a * fade})`;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+      m.chorros.forEach((c) => {
+        const t = Math.min(1, Math.max(0, (edad - c.demora) / c.dura));
+        if (!t) return;
+        const baja = c.largo * (1 - Math.pow(1 - t, 3));          // arranca rápido y frena, como la pintura
+        ctx.fillStyle = `rgba(${m.r},${m.g},${m.b},${0.85 * fade})`;
+        ctx.fillRect(c.x - c.ancho / 2, c.y, c.ancho, baja);
+        ctx.beginPath(); ctx.arc(c.x, c.y + baja, c.ancho * 1.25, 0, Math.PI * 2); ctx.fill();
       });
     });
     if (manchas.length) requestAnimationFrame(dibujar);
